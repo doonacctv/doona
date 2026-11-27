@@ -107,9 +107,10 @@
 
   /* ---------- product cards ---------- */
   function card(p) {
-    return '<article class="tile reveal"><div class="body"><span class="pill">' + esc(p.category) + '</span><h3><a href="product.html?slug=' + encodeURIComponent(p.slug) + '">' + esc(p.name) + "</a></h3><p>" + esc(p.description) + "</p></div>" +
-      (p.image_url ? '<div class="img"><img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" loading="lazy"></div>' : "") +
-      '<div class="foot row" style="justify-content:space-between"><span class="price">' + ugx(p.price_ugx) + '</span><button class="btn" data-add="' + esc(p.id) + '"' + (p.in_stock ? "" : " disabled") + ">" + (p.in_stock ? "Add to cart" : "Out of stock") + "</button></div></article>";
+    var link = "product.html?slug=" + encodeURIComponent(p.slug);
+    return '<article class="p reveal"><div class="p-media"><a class="p-img" href="' + link + '" aria-label="' + esc(p.name) + '">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" loading="lazy">' : "") + "</a>" +
+      '<button class="p-add" data-add="' + esc(p.id) + '"' + (p.in_stock ? "" : " disabled") + ">" + (p.in_stock ? "Add to cart" : "Out of stock") + "</button></div>" +
+      '<div class="p-info"><div><a class="p-name" href="' + link + '">' + esc(p.name) + '</a><div class="p-cat">' + esc(p.category) + '</div></div><span class="p-price">' + ugx(p.price_ugx) + "</span></div></article>";
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-add]"); if (!b) return;
@@ -138,7 +139,7 @@
         var cats = ["All"].concat(all.map(function (p) { return p.category; }).filter(function (c, i, a) { return a.indexOf(c) === i; }));
         function draw(cat) {
           root.innerHTML = '<div class="chips" role="group" aria-label="Filter by category">' + cats.map(function (c) { return '<button class="chip" aria-pressed="' + (c === cat) + '" data-cat="' + esc(c) + '">' + esc(c) + "</button>"; }).join("") +
-            '</div><div class="grid five" style="padding-bottom:96px">' + all.filter(function (p) { return cat === "All" || p.category === cat; }).map(card).join("") + "</div>";
+            '</div><div class="shop-grid">' + all.filter(function (p) { return cat === "All" || p.category === cat; }).map(card).join("") + "</div>";
           root.querySelectorAll("[data-cat]").forEach(function (b) { b.onclick = function () { draw(b.dataset.cat); }; });
           reveal();
         }

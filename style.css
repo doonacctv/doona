@@ -216,3 +216,26 @@ a.tile { height: 100%; }
 @media (max-width: 1100px) { .svc-grid.five { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .svc-grid.five { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 380px) { .svc-grid.five { grid-template-columns: 1fr; } }
+/* shop: Aesop-style minimal product grid, five per row */
+.shop-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 44px 20px; padding-bottom: 96px; }
+.p-media { position: relative; overflow: hidden; background: var(--bg2); }
+.p-img { display: block; aspect-ratio: 4 / 5; }
+.p-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+.p:hover .p-img img { transform: scale(1.04); }
+.p-add { position: absolute; left: 0; right: 0; bottom: 0; border: 0; background: var(--fg); color: var(--bg); font: inherit; font-size: 13px; letter-spacing: .02em; padding: 14px; cursor: pointer; transform: translateY(100%); transition: transform .45s var(--ease); }
+.p:hover .p-add, .p:focus-within .p-add { transform: none; }
+.p-add[disabled] { background: var(--bg2); color: var(--fg2); cursor: default; border-top: 1px solid var(--line); }
+.p-info { display: flex; justify-content: space-between; gap: 12px; padding-top: 14px; font-size: 14px; }
+.p-name { font-weight: 500; line-height: 1.3; }
+.p-name:hover { text-decoration: underline; }
+.p-cat { color: var(--fg2); font-size: 13px; margin-top: 2px; }
+.p-price { white-space: nowrap; color: var(--fg2); }
+@media (hover: none) { .p-add { transform: none; } }
+/* quieter category filters on the shop */
+.chips { gap: 8px 26px; }
+.chips .chip { border: 0; border-radius: 0; padding: 4px 0; border-bottom: 1px solid transparent; color: var(--fg2); }
+.chips .chip:hover { color: var(--fg); }
+.chips .chip[aria-pressed="true"] { background: none; color: var(--fg); border-bottom-color: var(--fg); }
+@media (max-width: 1100px) { .shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 14px; } }
+@media (max-width: 380px) { .shop-grid { grid-template-columns: 1fr; } }
