@@ -1,7 +1,7 @@
 (function () {
   var CFG = window.DOONA_CONFIG || {};
   var LIVE = CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && CFG.SUPABASE_URL.indexOf("YOUR-") === -1;
-  var SITE = { tel: ["0394 714 526", "0394 754 686"], wa: "256756249404", waShow: "0756 249 404 / 0772 766 645", email: "doonacctv.hub@gmail.com", address: "Pece Laroo, Queen's Avenue Road, Gulu City, Northern Uganda", hours: "Mon–Sat, 8:00am–5:30pm", emergency: "Emergency support 24/7" };
+  var SITE = { tel: ["0394 714 526", "0394 754 686"], wa: "256787731102", waShow: "+256 787 731102", email: "doonacctv.hub@gmail.com", address: "Pece Laroo, Queen's Avenue Road, Gulu City, Northern Uganda", hours: "Mon–Sat, 8:00am–5:30pm", emergency: "Emergency support 24/7" };
   var SERVICE_TITLES = ["CCTV installation & maintenance", "Access control & time attendance", "Solar systems", "General electrical wiring", "Internet installation", "Fire & alarm systems", "Electric fence installation", "Burglar alarm & panic systems", "Automatic gates & barriers", "Intercom & video door phones", "Structured cabling & Wi-Fi networks", "UPS & power backup", "GPS vehicle tracking"];
   var DEMO = [
     { id: "demo-1", slug: "bullet-camera-2mp", name: "2MP Bullet Camera", category: "CCTV", description: "Weatherproof outdoor camera with night vision.", price_ugx: 120000, image_url: "installer.jpg", in_stock: true },
@@ -57,7 +57,7 @@
     ["TikTok", "", '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.6 2 4.2 4.5 4.5"/>', 0],
     ["LinkedIn", "", '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>', 0],
     ["YouTube", "", '<path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/>', 0],
-    ["WhatsApp", "https://wa.me/256756249404", '<path d="M21 12a8 8 0 0 1-11.7 7L4 20l1.1-4.5A8 8 0 1 1 21 12z"/><path d="M9 8.5c0 3 3.5 6.5 6.5 6.5l1.3-1.6-2.2-1.3-.9.9c-.9-.4-1.9-1.4-2.3-2.3l.9-.9L11 7.2z"/>', 0]
+    ["WhatsApp", "https://wa.me/256787731102", '<path d="M21 12a8 8 0 0 1-11.7 7L4 20l1.1-4.5A8 8 0 1 1 21 12z"/><path d="M9 8.5c0 3 3.5 6.5 6.5 6.5l1.3-1.6-2.2-1.3-.9.9c-.9-.4-1.9-1.4-2.3-2.3l.9-.9L11 7.2z"/>', 0]
   ];
   function socials() {
     return '<div class="social" aria-label="Social media">' + SOCIAL.map(function (s) {
