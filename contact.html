@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | Doona</title>
+<meta name="description" content="Visit, call or request a quote from Doona Security & Surveillance in Gulu.">
+<link rel="icon" href="logo.svg">
+<script>try{var t=localStorage.getItem("doona-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="contact">
+<div id="site-header"></div>
+<main>
+<div class="wrap section fade-page" style="padding-top:72px">
+  <h1>Contact</h1>
+  <p class="lede" style="margin:16px 0 48px">Visit the shop, call us, or send a request and we will price your job.</p>
+  <div class="split" style="align-items:start">
+    <div style="display:grid;gap:24px;font-size:19px">
+      <div><h3>Visit</h3><p class="muted">Pece Laroo, Queen's Avenue Road, Gulu City, Northern Uganda</p><p class="muted">Mon–Sat, 8:00am–5:30pm</p></div>
+      <div><h3>Call</h3><p><a href="tel:0394714526">0394 714 526</a></p><p><a href="tel:0394754686">0394 754 686</a></p><p class="muted">Emergency support 24/7</p></div>
+      <div><h3>WhatsApp</h3><p><a href="https://wa.me/256756249404">0756 249 404 / 0772 766 645</a></p></div>
+      <div><h3>Email</h3><p><a href="mailto:doonacctv.hub@gmail.com">doonacctv.hub@gmail.com</a></p></div>
+    </div>
+    <form class="form" id="quote">
+      <input name="name" placeholder="Full name" required autocomplete="name">
+      <input name="phone" placeholder="Phone number" required autocomplete="tel" inputmode="tel">
+      <select name="service" id="service" aria-label="Service"></select>
+      <textarea name="message" id="message" placeholder="Tell us about your property and what you need" rows="4"></textarea>
+      <div class="note" id="qerr" role="alert" hidden>That did not send. Check your connection and try again, or call us.</div>
+      <button class="btn" id="send">Request a quote</button>
+    </form>
+  </div>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
