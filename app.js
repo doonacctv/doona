@@ -6,9 +6,25 @@
   var DEMO = [
     { id: "demo-1", slug: "bullet-camera-2mp", name: "2MP Bullet Camera", category: "CCTV", description: "Weatherproof outdoor camera with night vision.", price_ugx: 120000, image_url: "installer.jpg", in_stock: true },
     { id: "demo-2", slug: "dvr-8-channel", name: "8-Channel DVR", category: "CCTV", description: "Records up to 8 cameras. Remote viewing from your phone.", price_ugx: 450000, image_url: "control-room.jpg", in_stock: true },
-    { id: "demo-3", slug: "keypad-access", name: "Keypad Access Controller", category: "Access control", description: "Code and card entry for doors and gates.", price_ugx: 280000, image_url: "gate.jpg", in_stock: true },
-    { id: "demo-4", slug: "electric-fence-kit", name: "Electric Fence Energiser Kit", category: "Electric fence", description: "Perimeter protection with alarm output.", price_ugx: 850000, image_url: "gate.jpg", in_stock: true }
+    { id: "demo-3", slug: "keypad-access", name: "Keypad Access Controller", category: "Access Control", description: "Code and card entry for doors and gates.", price_ugx: 280000, image_url: "gate.jpg", in_stock: true },
+    { id: "demo-4", slug: "electric-fence-kit", name: "Electric Fence Energiser Kit", category: "Alarm systems", description: "Perimeter protection with alarm output.", price_ugx: 850000, image_url: "gate.jpg", in_stock: true }
   ];
+  /* ---------- shop categories (icons, no images) ---------- */
+  var CATEGORIES = [
+    ["CCTV", '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>'],
+    ["Alarm systems", '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>'],
+    ["Servicing", '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'],
+    ["Electricals", '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'],
+    ["Electronics", '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>'],
+    ["Smart homes", '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9.5 15.5a3.5 3.5 0 0 1 5 0M7.5 13a6.5 6.5 0 0 1 9 0"/><path d="M12 18.5h.01"/>'],
+    ["Access Control", '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'],
+    ["Solar and back up systems", '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'],
+    ["Networking", '<path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/>'],
+    ["Cloud and storage", '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>']
+  ];
+  function icon(path, size) { return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + "</svg>"; }
+  function catIcon(name, size) { var c = CATEGORIES.filter(function (x) { return x[0] === name; })[0]; return c ? icon(c[1], size) : ""; }
+
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var ugx = function (n) { return "UGX " + Number(n).toLocaleString("en-UG"); };
@@ -74,7 +90,7 @@
       '<a href="cart.html" class="icon-btn" aria-label="Cart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="badge" id="badge" hidden></span></a>' +
       '<button class="icon-btn menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div></div></header>';
     $("#site-footer").innerHTML = '<footer class="footer"><div class="wrap"><div class="cols"><div><h4>Visit</h4><p>' + SITE.address + "</p><p>" + SITE.hours + "</p></div><div><h4>Call or message</h4>" +
-      SITE.tel.map(function (t) { return '<p><a href="' + tel(t) + '">' + t + "</a></p>"; }).join("") + '<p><a href="https://wa.me/' + SITE.wa + '">WhatsApp ' + SITE.waShow + '</a></p><p><a href="mailto:' + SITE.email + '">' + SITE.email + '</a></p></div><div><h4>Explore</h4><p><a href="services.html">Services</a></p><p><a href="shop.html">Shop</a></p><p><a href="assess.html">Find your setup</a></p><p><a href="track.html">Track an order</a></p><p><a href="contact.html">Request a quote</a></p></div></div>' + socials() + '<p>© ' + new Date().getFullYear() + " Doona Security &amp; Surveillance. All rights reserved. " + SITE.emergency + '. <a href="privacy.html"><u>Privacy</u></a> · <a href="terms.html"><u>Terms</u></a></p></div></footer>';
+      SITE.tel.map(function (t) { return '<p><a href="' + tel(t) + '">' + t + "</a></p>"; }).join("") + '<p><a href="https://wa.me/' + SITE.wa + '">WhatsApp ' + SITE.waShow + '</a></p><p><a href="mailto:' + SITE.email + '">' + SITE.email + '</a></p></div><div><h4>Explore</h4><p><a href="services.html">Services</a></p><p><a href="shop.html">Shop</a></p><p><a href="assess.html">Find your setup</a></p><p><a href="survey.html">Book a site survey</a></p><p><a href="track.html">Track an order</a></p><p><a href="contact.html">Request a quote</a></p></div></div>' + socials() + '<p>© ' + new Date().getFullYear() + " Doona Security &amp; Surveillance. All rights reserved. " + SITE.emergency + '. <a href="privacy.html"><u>Privacy</u></a> · <a href="terms.html"><u>Terms</u></a></p></div></footer>';
     var wa = function (t) { return "https://wa.me/" + SITE.wa + "?text=" + encodeURIComponent(t); };
     var chat = document.createElement("div"); chat.className = "chat";
     chat.innerHTML = '<div class="chat-nudge" id="nudge" hidden><span id="nudge-t">Need help? Chat with us on WhatsApp</span><button id="nudge-x" aria-label="Dismiss">×</button></div>' +
@@ -124,22 +140,18 @@
   var pages = {
     home: function () {
       var root = $("#cats"); if (!root) return;
-      getProducts().then(function (all) {
-        var seen = {}, cats = [];
-        all.forEach(function (p) { if (!seen[p.category]) { seen[p.category] = { n: 0, img: p.image_url }; cats.push(p.category); } seen[p.category].n++; });
-        root.innerHTML = cats.slice(0, 6).map(function (c, i) {
-          return '<div class="reveal" data-delay="' + i * 60 + '"><a class="tile" href="shop.html?cat=' + encodeURIComponent(c) + '"><div class="body"><h3>' + esc(c) + "</h3><p>" + seen[c].n + (seen[c].n === 1 ? " product" : " products") + ". Browse ›</p></div>" + (seen[c].img ? '<div class="img" style="margin-top:20px"><img src="' + esc(seen[c].img) + '" alt="" loading="lazy"></div>' : "") + "</a></div>";
-        }).join("");
-        reveal();
-      });
+      root.innerHTML = CATEGORIES.map(function (c, i) {
+        return '<div class="reveal" data-delay="' + (i % 5) * 60 + '"><a class="cat" href="shop.html?cat=' + encodeURIComponent(c[0]) + '">' + icon(c[1], 34) + "<span>" + esc(c[0]) + "</span></a></div>";
+      }).join("");
+      reveal();
     },
     shop: function () {
       var root = $("#shop-root");
       getProducts().then(function (all) {
-        var cats = ["All"].concat(all.map(function (p) { return p.category; }).filter(function (c, i, a) { return a.indexOf(c) === i; }));
+        var names = CATEGORIES.map(function (c) { return c[0]; }); all.forEach(function (p) { if (names.indexOf(p.category) === -1) names.push(p.category); }); var cats = ["All"].concat(names);
         function draw(cat) {
-          root.innerHTML = '<div class="chips" role="group" aria-label="Filter by category">' + cats.map(function (c) { return '<button class="chip" aria-pressed="' + (c === cat) + '" data-cat="' + esc(c) + '">' + esc(c) + "</button>"; }).join("") +
-            '</div><div class="shop-grid">' + all.filter(function (p) { return cat === "All" || p.category === cat; }).map(card).join("") + "</div>";
+          root.innerHTML = '<div class="chips" role="group" aria-label="Filter by category">' + cats.map(function (c) { return '<button class="chip" aria-pressed="' + (c === cat) + '" data-cat="' + esc(c) + '">' + catIcon(c, 16) + esc(c) + "</button>"; }).join("") +
+            '</div>' + (function () { var list = all.filter(function (p) { return cat === "All" || p.category === cat; }); return list.length ? '<div class="shop-grid">' + list.map(card).join("") + "</div>" : '<div class="empty"><p class="lede" style="margin:0 auto 20px">Nothing in ' + esc(cat) + ' yet.</p><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, do you have " + cat + " products?") + '">Ask us on WhatsApp</a></div>'; })();
           root.querySelectorAll("[data-cat]").forEach(function (b) { b.onclick = function () { draw(b.dataset.cat); }; });
           reveal();
         }
@@ -166,7 +178,7 @@
           return '<div class="line"><img src="' + esc(i.image || "logo.svg") + '" alt=""><div><b>' + esc(i.name) + '</b><div class="qty"><button aria-label="Remove one" data-q="' + esc(i.id) + '" data-d="-1">−</button>' + i.qty + '<button aria-label="Add one" data-q="' + esc(i.id) + '" data-d="1">+</button></div></div><span class="price">' + ugx(i.price * i.qty) + "</span></div>";
         }).join("") + '<p class="price" style="font-size:24px;margin-top:20px">Total ' + ugx(Cart.total()) + '</p></div>' +
           '<form class="form" id="order"><h3>Delivery details</h3><input name="name" placeholder="Full name" required autocomplete="name"><input name="phone" placeholder="Phone number" required autocomplete="tel" inputmode="tel"><input name="email" type="email" placeholder="Email (optional)" autocomplete="email"><select name="delivery_method" id="dm" aria-label="Delivery"><option value="delivery">Deliver in Gulu</option><option value="collect">Collect in store, Pece Laroo</option></select><input name="address" id="addr" placeholder="Delivery address in Gulu or town" required>' +
-          '<select name="payment_method" aria-label="Payment method"><option value="mtn_momo">Pay with MTN Mobile Money</option><option value="airtel_money">Pay with Airtel Money</option><option value="pay_on_delivery">Pay on collection / delivery</option><option value="bank_transfer">Bank transfer</option></select><textarea name="notes" placeholder="Notes (optional)" rows="3"></textarea><div class="note" id="err" role="alert" hidden></div><button class="btn" id="go">Place order</button><a class="btn ghost" id="wa" href="#">Order via WhatsApp instead ›</a></form></div>';
+          '<select name="payment_method" aria-label="Payment method"><option value="mtn_momo">Pay with MTN Mobile Money</option><option value="airtel_money">Pay with Airtel Money</option><option value="pay_on_delivery">Pay on collection / delivery</option><option value="bank_transfer">Bank transfer</option></select><textarea name="notes" placeholder="Notes (optional)" rows="3"></textarea><input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="note" id="err" role="alert" hidden></div><button class="btn" id="go">Place order</button><a class="btn ghost" id="wa" href="#">Order via WhatsApp instead ›</a></form></div>';
         $("#wa").href = "https://wa.me/" + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, I would like to order: " + l.map(function (i) { return i.qty + " x " + i.name; }).join(", ") + ". Total " + ugx(Cart.total()) + ".");
         root.querySelectorAll("[data-q]").forEach(function (b) { b.onclick = function () { var it = Cart.get().filter(function (x) { return x.id === b.dataset.q; })[0]; Cart.setQty(b.dataset.q, it.qty + Number(b.dataset.d)); draw(); }; });
         $("#dm").onchange = function () { var d = this.value === "delivery"; $("#addr").hidden = !d; $("#addr").required = d; };
@@ -181,6 +193,7 @@
           root.innerHTML = '<div class="note ok" style="max-width:560px;margin-top:24px">Your order reference is <b>' + esc(id) + '</b>. We will call you to confirm delivery and payment.</div><div class="row" style="margin-top:16px"><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent(text) + '">Confirm on WhatsApp</a><a class="btn ghost" href="track.html?ref=' + encodeURIComponent(id) + '">Track this order ›</a></div>';
           document.querySelector("h1").textContent = "Order received";
         };
+        if (f.website) return done("pending");
         if (!LIVE) return done("pending");
         api("rpc/place_order", { method: "POST", body: { customer: { name: f.name, phone: f.phone, email: f.email, address: f.address, delivery_method: f.delivery_method, payment_method: f.payment_method, notes: f.notes }, items: l.map(function (i) { return { id: i.id, qty: i.qty }; }) } })
           .then(function (id) { done(String(id).slice(0, 8).toUpperCase()); })
@@ -222,7 +235,7 @@
         var note = "Property: " + ans[0] + ". Main concern: " + ans[1] + ". Size: " + ans[2] + ". Existing system: " + ans[3] + ". Timing: " + ans[4] + ".";
         root.innerHTML = '<div class="fade-page"><h2 style="font-size:clamp(28px,4vw,40px)">We suggest starting with</h2><div style="display:grid;gap:12px;margin:24px 0">' +
           rec.map(function (t) { return '<a class="tile" style="padding:20px 24px" href="contact.html?service=' + encodeURIComponent(t) + "&note=" + encodeURIComponent(note) + '"><h3>' + esc(t) + '</h3><p class="muted" style="margin-top:4px">Get a quote for this ›</p></a>'; }).join("") +
-          '</div><p class="muted">A technician will confirm the right mix after seeing your property.</p><div class="row" style="margin-top:20px"><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona. " + note + " Suggested: " + rec.join(", ") + ".") + '">Send this on WhatsApp</a><button class="btn ghost" id="again">Start again</button></div></div>';
+          '</div><p class="muted">A technician will confirm the right mix after seeing your property.</p><div class="row" style="margin-top:20px"><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona. " + note + " Suggested: " + rec.join(", ") + ".") + '">Send this on WhatsApp</a><a class="btn ghost" href="survey.html?services=' + encodeURIComponent(rec.join("|")) + '">Book a site survey ›</a><button class="btn ghost" id="again">Start again</button></div></div>';
         $("#again").onclick = function () { ans = []; i = 0; ask(); };
       }
       ask();
@@ -245,6 +258,28 @@
       var ref = new URLSearchParams(location.search).get("ref"); if (ref) { inp.value = ref; go(ref); }
       $("#track").onsubmit = function (e) { e.preventDefault(); go(inp.value); };
     },
+    survey: function () {
+      var f = $("#survey"), pre = new URLSearchParams(location.search).get("services");
+      var d = $("#visit"); d.min = new Date().toISOString().slice(0, 10);
+      if (pre) { var want = pre.split("|"); f.querySelectorAll('input[name="services"]').forEach(function (c) { if (want.indexOf(c.value) > -1) c.checked = true; }); }
+      f.onsubmit = function (e) {
+        e.preventDefault();
+        var fd = new FormData(f), r = Object.fromEntries(fd), go = $("#ssend"), err = $("#serr");
+        r.services = fd.getAll("services").join(", "); r.existing = fd.getAll("existing").join(", ");
+        var row = { name: r.name, phone: r.phone, area: r.area, visit_date: r.visit_date || null, property_type: r.property || "", size: r.size || "", walls: r.walls || "", existing_systems: r.existing, power: r.power || "", internet: r.internet || "", services: r.services, timing: r.timing || "", notes: r.notes || "" };
+        var text = "Site survey from " + row.name + " (" + row.phone + "). Area: " + row.area + ". Property: " + row.property_type + ", " + (row.size || "size not given") + ". Walls: " + (row.walls || "-") + ". Existing: " + (row.existing_systems || "-") + ". Power: " + (row.power || "-") + ". Internet: " + (row.internet || "-") + ". Needs: " + (row.services || "-") + ". Start: " + (row.timing || "-") + ". Visit date: " + (row.visit_date || "-") + ". Notes: " + (row.notes || "-");
+        err.hidden = true;
+        var done = function () {
+          f.outerHTML = '<div class="note ok">Thank you. We have your brief and will call you to arrange the visit. Installation starts after a 60% deposit of the agreed quote.</div><div class="row" style="margin-top:20px"><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, I just sent a site survey (" + row.name + "). Here are photos of the site.") + '">Send site photos on WhatsApp</a><a class="btn ghost" href="index.html">Back to home ›</a></div>';
+          document.querySelector("h1").textContent = "Brief received";
+        };
+        if (r.website) return done();
+        if (!LIVE) { location.href = "https://wa.me/" + SITE.wa + "?text=" + encodeURIComponent(text); return; }
+        go.disabled = true; go.textContent = "Sending…";
+        api("site_surveys", { method: "POST", headers: { Prefer: "return=minimal" }, body: row }).then(done)
+          .catch(function () { err.hidden = false; go.disabled = false; go.textContent = "Send site brief"; });
+      };
+    },
     contact: function () {
       var sel = $("#service"), preset = new URLSearchParams(location.search).get("service") || "";
       var note = new URLSearchParams(location.search).get("note"); if (note) $("#message").value = note;
@@ -252,6 +287,7 @@
       $("#quote").onsubmit = function (e) {
         e.preventDefault(); var f = Object.fromEntries(new FormData(e.target)), go = $("#send"), err = $("#qerr");
         err.hidden = true;
+        if (f.website) { e.target.outerHTML = '<div class="note ok">Request sent. We will call you within one working day.</div>'; return; }
         if (!LIVE) { location.href = "https://wa.me/" + SITE.wa + "?text=" + encodeURIComponent("Quote request: " + f.service + ". " + f.message + " (" + f.name + ", " + f.phone + ")"); return; }
         go.disabled = true; go.textContent = "Sending…";
         api("quote_requests", { method: "POST", headers: { Prefer: "return=minimal" }, body: { name: f.name, phone: f.phone, service: f.service, message: f.message } })

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site survey | Doona</title>
+<meta name="description" content="Tell us about your site so we can prepare before the visit.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Doona Security &amp; Surveillance">
+<meta property="og:title" content="Site survey | Doona">
+<meta property="og:description" content="Tell us about your site so we can prepare before the visit.">
+<meta property="og:image" content="https://doonacctv.vercel.app/og-image.jpg">
+<meta property="og:url" content="https://doonacctv.vercel.app/survey.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="logo.svg">
+<script>try{var t=localStorage.getItem("doona-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="survey">
+<div id="site-header"></div>
+<main>
+<div class="wrap section fade-page" style="max-width:760px;padding-top:72px">
+  <h1>Site survey</h1>
+  <p class="lede" style="margin:16px 0 24px">A few quick questions so our technician arrives prepared.</p>
+  <div class="note" style="margin-bottom:40px"><b>Good to know:</b> installation starts after a 60% deposit of the agreed quote. This survey simply helps us plan the visit and price your job accurately.</div>
+  <form class="form survey" id="survey" style="max-width:none">
+    <h3>About you and the visit</h3>
+    <input name="name" placeholder="Full name" required autocomplete="name">
+    <input name="phone" placeholder="Phone number" required autocomplete="tel" inputmode="tel">
+    <input name="area" placeholder="Area and nearest landmark" required>
+    <label class="q">Preferred visit date<input type="date" name="visit_date" id="visit"></label>
+
+    <h3>About the site</h3>
+    <p class="q">What kind of property is it?</p>
+    <div class="choices"><label class="choice"><input type="radio" name="property" value="Home" required><span>Home</span></label><label class="choice"><input type="radio" name="property" value="Shop or business"><span>Shop or business</span></label><label class="choice"><input type="radio" name="property" value="Office"><span>Office</span></label><label class="choice"><input type="radio" name="property" value="School or institution"><span>School or institution</span></label><label class="choice"><input type="radio" name="property" value="Farm or compound"><span>Farm or compound</span></label><label class="choice"><input type="radio" name="property" value="Factory or warehouse"><span>Factory or warehouse</span></label><label class="choice"><input type="radio" name="property" value="Other"><span>Other</span></label></div>
+    <p class="q">How big is it?</p>
+    <div class="choices"><label class="choice"><input type="radio" name="size" value="Small, 1 to 3 rooms"><span>Small, 1 to 3 rooms</span></label><label class="choice"><input type="radio" name="size" value="Medium, one building"><span>Medium, one building</span></label><label class="choice"><input type="radio" name="size" value="Large, several buildings or a big compound"><span>Large, several buildings or a big compound</span></label></div>
+    <p class="q">What are the walls and roof mostly made of?</p>
+    <div class="choices"><label class="choice"><input type="radio" name="walls" value="Brick or concrete"><span>Brick or concrete</span></label><label class="choice"><input type="radio" name="walls" value="Iron sheet or timber"><span>Iron sheet or timber</span></label><label class="choice"><input type="radio" name="walls" value="Mixed"><span>Mixed</span></label><label class="choice"><input type="radio" name="walls" value="Not sure"><span>Not sure</span></label></div>
+    <p class="q">What do you already have installed?</p>
+    <div class="choices"><label class="choice"><input type="checkbox" name="existing" value="Nothing yet"><span>Nothing yet</span></label><label class="choice"><input type="checkbox" name="existing" value="CCTV"><span>CCTV</span></label><label class="choice"><input type="checkbox" name="existing" value="Alarm"><span>Alarm</span></label><label class="choice"><input type="checkbox" name="existing" value="Electric fence"><span>Electric fence</span></label><label class="choice"><input type="checkbox" name="existing" value="Access control"><span>Access control</span></label><label class="choice"><input type="checkbox" name="existing" value="Solar or backup power"><span>Solar or backup power</span></label><label class="choice"><input type="checkbox" name="existing" value="Network or Wi-Fi"><span>Network or Wi-Fi</span></label></div>
+    <p class="q">How is the power supply?</p>
+    <div class="choices"><label class="choice"><input type="radio" name="power" value="Reliable grid power"><span>Reliable grid power</span></label><label class="choice"><input type="radio" name="power" value="Frequent power cuts"><span>Frequent power cuts</span></label><label class="choice"><input type="radio" name="power" value="No grid power"><span>No grid power</span></label><label class="choice"><input type="radio" name="power" value="Solar already installed"><span>Solar already installed</span></label></div>
+    <p class="q">Is there internet at the site?</p>
+    <div class="choices"><label class="choice"><input type="radio" name="internet" value="Yes, working well"><span>Yes, working well</span></label><label class="choice"><input type="radio" name="internet" value="Yes, but unreliable"><span>Yes, but unreliable</span></label><label class="choice"><input type="radio" name="internet" value="No internet"><span>No internet</span></label><label class="choice"><input type="radio" name="internet" value="Not sure"><span>Not sure</span></label></div>
+
+    <h3>What you need</h3>
+    <p class="q">Which services are you interested in?</p>
+    <div class="choices"><label class="choice"><input type="checkbox" name="services" value="CCTV installation & maintenance"><span>CCTV installation &amp; maintenance</span></label><label class="choice"><input type="checkbox" name="services" value="Access control & time attendance"><span>Access control &amp; time attendance</span></label><label class="choice"><input type="checkbox" name="services" value="Solar systems"><span>Solar systems</span></label><label class="choice"><input type="checkbox" name="services" value="General electrical wiring"><span>General electrical wiring</span></label><label class="choice"><input type="checkbox" name="services" value="Internet installation"><span>Internet installation</span></label><label class="choice"><input type="checkbox" name="services" value="Fire & alarm systems"><span>Fire &amp; alarm systems</span></label><label class="choice"><input type="checkbox" name="services" value="Electric fence installation"><span>Electric fence installation</span></label><label class="choice"><input type="checkbox" name="services" value="Burglar alarm & panic systems"><span>Burglar alarm &amp; panic systems</span></label><label class="choice"><input type="checkbox" name="services" value="Automatic gates & barriers"><span>Automatic gates &amp; barriers</span></label><label class="choice"><input type="checkbox" name="services" value="Intercom & video door phones"><span>Intercom &amp; video door phones</span></label><label class="choice"><input type="checkbox" name="services" value="Structured cabling & Wi-Fi networks"><span>Structured cabling &amp; Wi-Fi networks</span></label><label class="choice"><input type="checkbox" name="services" value="UPS & power backup"><span>UPS &amp; power backup</span></label></div>
+    <p class="q">When would you like to start?</p>
+    <div class="choices"><label class="choice"><input type="radio" name="timing" value="As soon as possible"><span>As soon as possible</span></label><label class="choice"><input type="radio" name="timing" value="This month"><span>This month</span></label><label class="choice"><input type="radio" name="timing" value="Just planning"><span>Just planning</span></label></div>
+    <textarea name="notes" placeholder="Anything we should know? Areas to cover, past incidents, how to reach the site" rows="4"></textarea>
+
+    <div class="note" id="serr" role="alert" hidden>That did not send. Check your connection and try again, or message us on WhatsApp.</div>
+    <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn" id="ssend">Send site brief</button>
+    <p class="muted" style="font-size:14px">After sending, you can share photos of the site on WhatsApp. They help a lot.</p>
+  </form>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
