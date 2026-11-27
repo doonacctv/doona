@@ -31,11 +31,17 @@
   var tel = function (t) { return "tel:" + t.replace(/\s/g, ""); };
 
   /* ---------- Supabase (plain fetch, no library) ---------- */
+  // New-style "sb_publishable_" keys go in the apikey header only; legacy JWT keys also go in Authorization.
+  function authHeaders(extra) {
+    var k = CFG.SUPABASE_ANON_KEY, h = { apikey: k, "Content-Type": "application/json" };
+    if (k && k.indexOf("eyJ") === 0) h.Authorization = "Bearer " + k;
+    return Object.assign(h, extra || {});
+  }
   function api(path, opts) {
     opts = opts || {};
     return fetch(CFG.SUPABASE_URL + "/rest/v1/" + path, {
       method: opts.method || "GET",
-      headers: Object.assign({ apikey: CFG.SUPABASE_ANON_KEY, Authorization: "Bearer " + CFG.SUPABASE_ANON_KEY, "Content-Type": "application/json" }, opts.headers || {}),
+      headers: authHeaders(opts.headers),
       body: opts.body ? JSON.stringify(opts.body) : undefined
     }).then(function (r) { return r.text().then(function (t) { if (!r.ok) throw new Error(t); return t ? JSON.parse(t) : null; }); });
   }
