@@ -2,7 +2,7 @@
   var CFG = window.DOONA_CONFIG || {};
   var LIVE = CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && CFG.SUPABASE_URL.indexOf("YOUR-") === -1;
   var SITE = { tel: ["0394 714 526", "0394 754 686"], wa: "256787731102", waShow: "+256 787 731102", email: "doonacctv.hub@gmail.com", address: "Pece Laroo, Queen's Avenue Road, Gulu City, Northern Uganda", hours: "Mon–Sat, 8:00am–5:30pm", emergency: "Emergency support 24/7" };
-  var SERVICE_TITLES = ["CCTV installation & maintenance", "Access control & time attendance", "Solar systems", "General electrical wiring", "Internet installation", "Fire & alarm systems", "Electric fence installation", "Burglar alarm & panic systems", "Automatic gates & barriers", "Intercom & video door phones", "Structured cabling & Wi-Fi networks", "UPS & power backup", "GPS vehicle tracking"];
+  var SERVICE_TITLES = ["CCTV installation & maintenance", "Access control & time attendance", "Solar systems", "General electrical wiring", "Internet installation", "Fire & alarm systems", "Electric fence installation", "Burglar alarm & panic systems", "Automatic gates & barriers", "Intercom & video door phones", "Structured cabling & Wi-Fi networks", "UPS & power backup"];
   var DEMO = [
     { id: "demo-1", slug: "bullet-camera-2mp", name: "2MP Bullet Camera", category: "CCTV", description: "Weatherproof outdoor camera with night vision.", price_ugx: 120000, image_url: "installer.jpg", in_stock: true },
     { id: "demo-2", slug: "dvr-8-channel", name: "8-Channel DVR", category: "CCTV", description: "Records up to 8 cameras. Remote viewing from your phone.", price_ugx: 450000, image_url: "control-room.jpg", in_stock: true },
@@ -191,7 +191,7 @@
       var root = $("#assess-root");
       var Q = [
         { q: "What are you securing?", a: ["Home", "Shop or business", "Office", "School or institution", "Farm or large compound"] },
-        { q: "What worries you most?", a: ["Theft and break-ins", "Controlling who comes in", "Fire", "Power cuts", "Slow or no internet", "Vehicles"] },
+        { q: "What worries you most?", a: ["Theft and break-ins", "Controlling who comes in", "Fire", "Power cuts", "Slow or no internet"] },
         { q: "How big is the place?", a: ["Small, a few rooms", "Medium, one building", "Large, several buildings or a big compound"] },
         { q: "Do you already have a system?", a: ["No, starting fresh", "Yes, it needs repair or an upgrade"] },
         { q: "When do you need it?", a: ["This week", "This month", "Just planning"] }
@@ -201,8 +201,7 @@
         "Controlling who comes in": ["Access control & time attendance", "Intercom & video door phones", "Automatic gates & barriers"],
         "Fire": ["Fire & alarm systems", "General electrical wiring"],
         "Power cuts": ["UPS & power backup", "Solar systems"],
-        "Slow or no internet": ["Internet installation", "Structured cabling & Wi-Fi networks"],
-        "Vehicles": ["GPS vehicle tracking"]
+        "Slow or no internet": ["Internet installation", "Structured cabling & Wi-Fi networks"]
       };
       var ans = [], i = 0;
       function ask() {
@@ -217,7 +216,7 @@
         function add(t) { if (rec.indexOf(t) === -1) rec.push(t); }
         if (ans[2].indexOf("Large") === 0) { add("Electric fence installation"); add("Automatic gates & barriers"); }
         if (ans[0] === "Shop or business" || ans[0] === "Office") add("Access control & time attendance");
-        if (ans[0] === "Home" && ans[1] !== "Vehicles") add("Intercom & video door phones");
+        if (ans[0] === "Home") add("Intercom & video door phones");
         rec = rec.slice(0, 4);
         var note = "Property: " + ans[0] + ". Main concern: " + ans[1] + ". Size: " + ans[2] + ". Existing system: " + ans[3] + ". Timing: " + ans[4] + ".";
         root.innerHTML = '<div class="fade-page"><h2 style="font-size:clamp(28px,4vw,40px)">We suggest starting with</h2><div style="display:grid;gap:12px;margin:24px 0">' +

@@ -196,3 +196,23 @@ a.tile { height: 100%; }
 .svc-grid .tile .img { aspect-ratio: 16 / 9; }
 .svc-grid .tile .img img { object-position: center 30%; }
 @media (max-width: 700px) { .svc-grid { grid-template-columns: 1fr; } }
+/* services page: three per row */
+.svc-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.svc-grid.three .body { padding: 18px 20px 4px; }
+.svc-grid.three .foot { padding: 4px 20px 18px; }
+.svc-grid.three h3 { font-size: 18px; line-height: 1.2; }
+.svc-grid.three .body p { font-size: 14px; }
+@media (max-width: 900px) { .svc-grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .svc-grid.three { grid-template-columns: 1fr; } }
+/* five services per row (home + services page) */
+.svc-grid.five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.svc-grid.five .tile { border-radius: 18px; }
+.svc-grid.five .tile .img { aspect-ratio: 4 / 3; margin-top: 0 !important; order: -1; }
+.svc-grid.five .body { padding: 14px 16px 2px; }
+.svc-grid.five h3 { font-size: 16px; line-height: 1.2; }
+.svc-grid.five .body p { font-size: 13px; margin-top: 4px; line-height: 1.4; }
+.svc-grid.five .foot { padding: 2px 16px 14px; }
+.svc-grid.five .btn.ghost { font-size: 14px; }
+@media (max-width: 1100px) { .svc-grid.five { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .svc-grid.five { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 380px) { .svc-grid.five { grid-template-columns: 1fr; } }
