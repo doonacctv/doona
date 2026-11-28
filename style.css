@@ -306,3 +306,14 @@ a.tile { height: 100%; }
 .a-stock { font-size: 14px; color: var(--fg2); display: inline-flex; gap: 6px; align-items: center; }
 .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 20px; border-radius: 99px; font-size: 14px; z-index: 100; animation: rise .3s var(--ease); }
 @media (max-width: 640px) { .a-grid { grid-template-columns: 1fr; } .a-dl { grid-template-columns: 1fr; gap: 0; } .a-dl dd { margin-bottom: 8px; } }
+/* why choose Doona: compact single row */
+.why { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
+.why-icon { width: 36px; height: 36px; margin-bottom: 12px; }
+.why-icon svg { width: 18px; height: 18px; }
+.why-item h3 { font-size: 15px; margin-bottom: 4px; }
+.why-item p { font-size: 13px; line-height: 1.4; max-width: none; }
+@media (max-width: 1100px) {
+  .why { display: flex; overflow-x: auto; gap: 28px; margin-top: 28px; scrollbar-width: none; scroll-snap-type: x proximity; margin-inline: -22px; padding-inline: 22px; }
+  .why::-webkit-scrollbar { display: none; }
+  .why-item { flex: 0 0 200px; scroll-snap-align: start; }
+}
