@@ -373,6 +373,36 @@
         ["mouseleave", "focusout"].forEach(function (ev) { reel.addEventListener(ev, function () { if (visible) play(); }); });
         var visible = false;
         if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; visible ? play() : stop(); }, { threshold: 0.3 }).observe(reel);
+        /* ---- click a photo to open the gallery ---- */
+        var slides = Array.prototype.slice.call(reel.querySelectorAll(".slide")), items = [], starts = [];
+        slides.forEach(function (s) {
+          var cap = (s.querySelector("figcaption") || {}).textContent || "", imgs = [s.querySelector("img").getAttribute("src")].concat((s.dataset.more || "").split(",").filter(Boolean));
+          starts.push(items.length);
+          imgs.forEach(function (src, k) { items.push({ src: src, cap: cap, n: k + 1, of: imgs.length }); });
+        });
+        var lb = document.createElement("div"); lb.className = "lb"; lb.hidden = true; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Photo gallery");
+        lb.innerHTML = '<button class="lb-x" aria-label="Close">×</button><button class="lb-nav lb-prev" aria-label="Previous photo">‹</button><figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure><button class="lb-nav lb-next" aria-label="Next photo">›</button>';
+        document.body.appendChild(lb);
+        var cur = 0, opener = null, limg = lb.querySelector("#lb-img"), lcap = lb.querySelector("#lb-cap");
+        function show(i) {
+          cur = (i + items.length) % items.length; var it = items[cur];
+          limg.style.opacity = 0;
+          setTimeout(function () { limg.src = it.src; limg.alt = it.cap; lcap.textContent = it.cap + (it.of > 1 ? " · photo " + it.n + " of " + it.of : ""); limg.style.opacity = 1; }, 120);
+          [cur + 1, cur - 1].forEach(function (j) { var p = new Image(); p.src = items[(j + items.length) % items.length].src; });
+        }
+        function openLb(i, from) { opener = from; stop(); lb.hidden = false; document.documentElement.classList.add("noscroll"); show(i); lb.querySelector(".lb-x").focus(); }
+        function closeLb() { lb.hidden = true; document.documentElement.classList.remove("noscroll"); if (opener) opener.focus(); if (visible) play(); }
+        slides.forEach(function (s, idx) {
+          s.onclick = function () { openLb(starts[idx], s); };
+          s.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLb(starts[idx], s); } };
+        });
+        lb.querySelector(".lb-x").onclick = closeLb;
+        lb.querySelector(".lb-prev").onclick = function () { show(cur - 1); };
+        lb.querySelector(".lb-next").onclick = function () { show(cur + 1); };
+        lb.addEventListener("click", function (e) { if (e.target === lb || e.target.tagName === "FIGURE") closeLb(); });
+        document.addEventListener("keydown", function (e) { if (lb.hidden) return; if (e.key === "Escape") closeLb(); else if (e.key === "ArrowRight") show(cur + 1); else if (e.key === "ArrowLeft") show(cur - 1); });
+        var sx = null; lb.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+        lb.addEventListener("touchend", function (e) { if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); });
       }
       reveal();
     },
