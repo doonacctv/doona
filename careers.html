@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Careers | Doona</title>
+<meta name="description" content="Join the Doona crew in Gulu. Technicians, electricians and shop staff.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Doona Security &amp; Surveillance">
+<meta property="og:title" content="Careers | Doona">
+<meta property="og:description" content="Join the Doona crew in Gulu. Technicians, electricians and shop staff.">
+<meta property="og:image" content="https://doonacctv.vercel.app/og-image.jpg">
+<meta property="og:url" content="https://doonacctv.vercel.app/careers.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="logo.svg">
+<script>try{var t=localStorage.getItem("doona-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="careers">
+<div id="site-header"></div>
+<main>
+<div class="wrap section fade-page" style="max-width:760px;padding-top:72px">
+  <h1>Join the crew</h1>
+  <p class="lede" style="margin:16px 0 40px">We are always glad to meet skilled, reliable people in Gulu who take pride in a neat, working install. Tell us about yourself and we will call you if there is a fit.</p>
+  <form class="form survey" id="apply" style="max-width:none">
+    <input name="name" placeholder="Full name" required autocomplete="name">
+    <input name="phone" placeholder="Phone number (WhatsApp if possible)" required autocomplete="tel" inputmode="tel">
+    <input name="area" placeholder="Where do you live?">
+    <p class="q">What kind of work are you looking for?</p>
+    <div class="choices"><label class="choice"><input type="radio" name="role" value="CCTV and alarm technician" required><span>CCTV and alarm technician</span></label><label class="choice"><input type="radio" name="role" value="Electrician"><span>Electrician</span></label><label class="choice"><input type="radio" name="role" value="Solar and power technician"><span>Solar and power technician</span></label><label class="choice"><input type="radio" name="role" value="Network technician"><span>Network technician</span></label><label class="choice"><input type="radio" name="role" value="Sales and shop assistant"><span>Sales and shop assistant</span></label><label class="choice"><input type="radio" name="role" value="Other"><span>Other</span></label></div>
+    <p class="q">What can you do? Tick all that apply.</p>
+    <div class="choices"><label class="choice"><input type="checkbox" name="skills" value="CCTV"><span>CCTV</span></label><label class="choice"><input type="checkbox" name="skills" value="Alarms"><span>Alarms</span></label><label class="choice"><input type="checkbox" name="skills" value="Electrical wiring"><span>Electrical wiring</span></label><label class="choice"><input type="checkbox" name="skills" value="Solar"><span>Solar</span></label><label class="choice"><input type="checkbox" name="skills" value="Networking"><span>Networking</span></label><label class="choice"><input type="checkbox" name="skills" value="Fire systems"><span>Fire systems</span></label><label class="choice"><input type="checkbox" name="skills" value="Customer service"><span>Customer service</span></label></div>
+    <p class="q">How much experience do you have?</p>
+    <div class="choices"><label class="choice"><input type="radio" name="experience" value="Just starting"><span>Just starting</span></label><label class="choice"><input type="radio" name="experience" value="1 to 2 years"><span>1 to 2 years</span></label><label class="choice"><input type="radio" name="experience" value="3 to 5 years"><span>3 to 5 years</span></label><label class="choice"><input type="radio" name="experience" value="More than 5 years"><span>More than 5 years</span></label></div>
+    <textarea name="message" placeholder="Tell us about your best job so far, or any training and certificates you hold" rows="4"></textarea>
+    <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="note" id="aerr" role="alert" hidden>That did not send. Check your connection and try again, or message us on WhatsApp.</div>
+    <button class="btn" id="asend">Send my details</button>
+  </form>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

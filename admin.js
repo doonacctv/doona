@@ -6,9 +6,9 @@
   var ugx = function (n) { return "UGX " + Number(n || 0).toLocaleString("en-UG"); };
   var when = function (t) { try { return new Date(t).toLocaleString("en-UG", { dateStyle: "medium", timeStyle: "short" }); } catch (e) { return t; } };
   var CATS = ["CCTV", "Alarm systems", "Servicing", "Electricals", "Electronics", "Smart homes", "Access Control", "Solar and back up systems", "Networking", "Cloud and storage"];
-  var STATUS = { orders: ["new", "confirmed", "delivered", "cancelled"], quote_requests: ["new", "contacted", "done"], site_surveys: ["new", "contacted", "done"] };
+  var STATUS = { orders: ["new", "confirmed", "delivered", "cancelled"], quote_requests: ["new", "contacted", "done"], site_surveys: ["new", "contacted", "done"], job_applications: ["new", "contacted", "hired", "not a fit"] };
   var PAY = { mtn_momo: "MTN Mobile Money", airtel_money: "Airtel Money", pay_on_delivery: "Pay on collection / delivery", bank_transfer: "Bank transfer", mobile_money: "Mobile Money" };
-  var TABS = [["orders", "Orders"], ["quote_requests", "Quotes"], ["site_surveys", "Site surveys"], ["products", "Products"]];
+  var TABS = [["orders", "Orders"], ["quote_requests", "Quotes"], ["site_surveys", "Site surveys"], ["job_applications", "Careers"], ["products", "Products"]];
   var sess = null, tab = "orders";
   try { sess = JSON.parse(localStorage.getItem("doona-admin") || "null"); } catch (e) {}
 
@@ -64,7 +64,7 @@
   }
   function load() {
     var v = $("#view"); v.innerHTML = '<p class="muted">Loading…</p>';
-    var p = tab === "orders" ? orders() : tab === "products" ? products() : tab === "quote_requests" ? quotes() : surveys();
+    var p = tab === "orders" ? orders() : tab === "products" ? products() : tab === "quote_requests" ? quotes() : tab === "job_applications" ? careers() : surveys();
     p.catch(fail);
   }
   function statusSel(table, id, cur) {
@@ -93,8 +93,23 @@
     var F = [["area", "Area"], ["visit_date", "Preferred visit"], ["property_type", "Property"], ["size", "Size"], ["walls", "Walls and roof"], ["existing_systems", "Already installed"], ["power", "Power"], ["internet", "Internet"], ["services", "Interested in"], ["timing", "Start"], ["notes", "Notes"]];
     return rest("site_surveys?select=*&order=created_at.desc&limit=100").then(function (rows) {
       $("#view").innerHTML = rows.length ? rows.map(function (s) {
-        return '<article class="a-card"><div class="a-top"><div><b>' + esc(s.name) + '</b> <span class="muted">' + when(s.created_at) + "</span></div>" + statusSel("site_surveys", s.id, s.status || "new") + "</div><p>" + contactLinks(s.phone) + '</p><dl class="a-dl">' + F.filter(function (f) { return s[f[0]]; }).map(function (f) { return "<dt>" + f[1] + "</dt><dd>" + esc(s[f[0]]) + "</dd>"; }).join("") + "</dl></article>";
+        return '<article class="a-card"><div class="a-top"><div><b>' + esc(s.name) + '</b> <span class="muted">' + when(s.created_at) + "</span></div>" + statusSel("site_surveys", s.id, s.status || "new") + "</div><p>" + contactLinks(s.phone) + '</p><dl class="a-dl">' + F.filter(function (f) { return s[f[0]]; }).map(function (f) { return "<dt>" + f[1] + "</dt><dd>" + esc(s[f[0]]) + "</dd>"; }).join("") + "</dl>" + (s.photos ? '<div class="a-photos" data-p="' + esc(String(s.photos).split("\n").join("|")) + '"></div>' : "") + "</article>";
       }).join("") : empty("No site surveys yet.");
+      document.querySelectorAll(".a-photos").forEach(function (box) {
+        box.dataset.p.split("|").forEach(function (p) { sign(p).then(function (u) { if (u) box.insertAdjacentHTML("beforeend", '<a href="' + u + '" target="_blank" rel="noopener"><img class="a-photo" src="' + u + '" alt="Site photo"></a>'); }).catch(function () {}); });
+      });
+    });
+  }
+
+  function sign(path) {
+    return token().then(function (t) { return fetch(BASE + "/storage/v1/object/sign/site-photos/" + path, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify({ expiresIn: 3600 }) }); })
+      .then(function (r) { return r.json(); }).then(function (j) { return j.signedURL ? BASE + "/storage/v1" + j.signedURL : null; });
+  }
+  function careers() {
+    return rest("job_applications?select=*&order=created_at.desc&limit=100").then(function (rows) {
+      $("#view").innerHTML = rows.length ? rows.map(function (c) {
+        return '<article class="a-card"><div class="a-top"><div><b>' + esc(c.name) + '</b> <span class="muted">' + when(c.created_at) + "</span></div>" + statusSel("job_applications", c.id, c.status || "new") + "</div><p>" + contactLinks(c.phone) + '</p><p class="a-total" style="font-size:16px">' + esc(c.role) + '</p><dl class="a-dl">' + [["skills", "Skills"], ["experience", "Experience"], ["area", "Lives in"], ["message", "About them"]].filter(function (f) { return c[f[0]]; }).map(function (f) { return "<dt>" + f[1] + "</dt><dd>" + esc(c[f[0]]) + "</dd>"; }).join("") + "</dl></article>";
+      }).join("") : empty("No applications yet.");
     });
   }
 
@@ -105,20 +120,22 @@
   }
   function fields(p) {
     p = p || {};
-    return '<div class="a-grid"><input data-f="name" placeholder="Product name" value="' + esc(p.name) + '">' + catSel(p.category) + '<input data-f="price_ugx" type="number" min="0" inputmode="numeric" placeholder="Price in UGX" value="' + esc(p.price_ugx) + '"><input data-f="image_url" placeholder="Photo file or link, for example camera.jpg" value="' + esc(p.image_url) + '"><input class="full" data-f="description" placeholder="Short description" value="' + esc(p.description) + '"></div>';
+    return '<div class="a-grid"><input data-f="name" placeholder="Product name" value="' + esc(p.name) + '">' + catSel(p.category) + '<input data-f="price_ugx" type="number" min="0" inputmode="numeric" placeholder="Price in UGX" value="' + esc(p.price_ugx) + '"><input data-f="old_price_ugx" type="number" min="0" inputmode="numeric" placeholder="Old price (optional, shows as an offer)" value="' + esc(p.old_price_ugx) + '"><input data-f="image_url" placeholder="Photo file or link, for example camera.jpg" value="' + esc(p.image_url) + '"><input class="full" data-f="description" placeholder="Short description" value="' + esc(p.description) + '"></div>';
   }
   function products() {
     return rest("products?select=*&order=created_at.desc").then(function (ps) {
       $("#view").innerHTML = '<article class="a-card" id="newp"><div class="a-top"><b>Add a product</b></div>' + fields() + '<div class="a-actions"><button class="btn" data-add-new>Add product</button></div></article>' +
         '<p class="muted" style="margin:24px 0 12px;font-size:14px">Photos: upload the image file to your GitHub repo, then type its file name here. Changes show on the shop straight away.</p>' +
         ps.map(function (p) {
-          return '<article class="a-card" data-pid="' + esc(p.id) + '"><div class="a-top"><b>' + esc(p.name) + '</b><label class="a-stock"><input type="checkbox" data-f="in_stock"' + (p.in_stock ? " checked" : "") + "> In stock</label></div>" + fields(p) + '<div class="a-actions"><button class="btn" data-save>Save</button><button class="btn ghost" data-del style="color:var(--fg2)">Delete</button></div></article>';
+          return '<article class="a-card" data-pid="' + esc(p.id) + '"' + ("old_price_ugx" in p ? " data-hasold=\"1\"" : "") + '><div class="a-top"><b>' + esc(p.name) + '</b><label class="a-stock"><input type="checkbox" data-f="in_stock"' + (p.in_stock ? " checked" : "") + "> In stock</label></div>" + fields(p) + '<div class="a-actions"><button class="btn" data-save>Save</button><button class="btn ghost" data-del style="color:var(--fg2)">Delete</button></div></article>';
         }).join("");
     });
   }
   function read(card) {
     var o = {}; card.querySelectorAll("[data-f]").forEach(function (el) { o[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value.trim(); });
-    return { name: o.name, category: o.category, description: o.description || "", price_ugx: parseInt(o.price_ugx, 10), image_url: o.image_url || null, in_stock: o.in_stock !== false };
+    var d = { name: o.name, category: o.category, description: o.description || "", price_ugx: parseInt(o.price_ugx, 10), image_url: o.image_url || null, in_stock: o.in_stock !== false };
+    if (card.dataset.hasold || o.old_price_ugx) d.old_price_ugx = o.old_price_ugx ? parseInt(o.old_price_ugx, 10) : null;
+    return d;
   }
   var slug = function (n) { return n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "product"; };
   function addProduct(card) {

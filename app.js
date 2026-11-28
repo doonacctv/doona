@@ -5,7 +5,7 @@
   var SERVICE_TITLES = ["CCTV installation & maintenance", "Access control & time attendance", "Solar systems", "General electrical wiring", "Internet installation", "Fire & alarm systems", "Electric fence installation", "Burglar alarm & panic systems", "Automatic gates & barriers", "Intercom & video door phones", "Structured cabling & Wi-Fi networks", "UPS & power backup"];
   var DEMO = [
     { id: "demo-1", slug: "bullet-camera-2mp", name: "2MP Bullet Camera", category: "CCTV", description: "Weatherproof outdoor camera with night vision.", price_ugx: 120000, image_url: "installer.jpg", in_stock: true },
-    { id: "demo-2", slug: "dvr-8-channel", name: "8-Channel DVR", category: "CCTV", description: "Records up to 8 cameras. Remote viewing from your phone.", price_ugx: 450000, image_url: "control-room.jpg", in_stock: true },
+    { id: "demo-2", slug: "dvr-8-channel", name: "8-Channel DVR", category: "CCTV", description: "Records up to 8 cameras. Remote viewing from your phone.", price_ugx: 450000, old_price_ugx: 520000, image_url: "control-room.jpg", in_stock: true },
     { id: "demo-3", slug: "keypad-access", name: "Keypad Access Controller", category: "Access Control", description: "Code and card entry for doors and gates.", price_ugx: 280000, image_url: "gate.jpg", in_stock: true },
     { id: "demo-4", slug: "electric-fence-kit", name: "Electric Fence Energiser Kit", category: "Alarm systems", description: "Perimeter protection with alarm output.", price_ugx: 850000, image_url: "gate.jpg", in_stock: true }
   ];
@@ -30,19 +30,31 @@
   var ugx = function (n) { return "UGX " + Number(n).toLocaleString("en-UG"); };
   var tel = function (t) { return "tel:" + t.replace(/\s/g, ""); };
 
+  /* ---------- customer account session (optional sign-in) ---------- */
+  var U = null; try { U = JSON.parse(localStorage.getItem("doona-user") || "null"); } catch (e) {}
+  function saveU(s) { U = s; try { if (s) localStorage.setItem("doona-user", JSON.stringify(s)); else localStorage.removeItem("doona-user"); } catch (e) {} paintAccount(); }
+  function uCall(path, body) {
+    return fetch(CFG.SUPABASE_URL + "/auth/v1/" + path, { method: "POST", headers: { apikey: CFG.SUPABASE_ANON_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.msg || j.error_description || j.message || "Something went wrong"); return j; }); });
+  }
+  function toU(j) { var m = (j.user && j.user.user_metadata) || {}; return { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in - 60) * 1000, email: j.user ? j.user.email : (U && U.email) || "", name: m.name || (U && U.name) || "", phone: m.phone || (U && U.phone) || "" }; }
+  function userToken() {
+    if (!U) return Promise.resolve(null);
+    if (Date.now() < U.exp) return Promise.resolve(U.access);
+    return uCall("token?grant_type=refresh_token", { refresh_token: U.refresh }).then(function (j) { saveU(toU(j)); return U.access; }).catch(function () { saveU(null); return null; });
+  }
+
   /* ---------- Supabase (plain fetch, no library) ---------- */
   // New-style "sb_publishable_" keys go in the apikey header only; legacy JWT keys also go in Authorization.
-  function authHeaders(extra) {
+  function authHeaders(extra, tok) {
     var k = CFG.SUPABASE_ANON_KEY, h = { apikey: k, "Content-Type": "application/json" };
-    if (k && k.indexOf("eyJ") === 0) h.Authorization = "Bearer " + k;
+    if (tok) h.Authorization = "Bearer " + tok; else if (k && k.indexOf("eyJ") === 0) h.Authorization = "Bearer " + k;
     return Object.assign(h, extra || {});
   }
   function api(path, opts) {
     opts = opts || {};
-    return fetch(CFG.SUPABASE_URL + "/rest/v1/" + path, {
-      method: opts.method || "GET",
-      headers: authHeaders(opts.headers),
-      body: opts.body ? JSON.stringify(opts.body) : undefined
+    return userToken().then(function (tok) {
+      return fetch(CFG.SUPABASE_URL + "/rest/v1/" + path, { method: opts.method || "GET", headers: authHeaders(opts.headers, tok), body: opts.body ? JSON.stringify(opts.body) : undefined });
     }).then(function (r) { return r.text().then(function (t) { if (!r.ok) throw new Error(t); return t ? JSON.parse(t) : null; }); });
   }
   var cache;
@@ -90,13 +102,13 @@
   /* ---------- header + footer ---------- */
   function chrome() {
     var page = document.body.dataset.page;
-    var links = [["index.html", "Home", "home"], ["services.html", "Services", "services"], ["shop.html", "Shop", "shop"], ["assess.html", "Find your setup", "assess"], ["contact.html", "Contact", "contact"]];
+    var links = [["index.html", "Home", "home"], ["services.html", "Services", "services"], ["shop.html", "Shop", "shop"], ["deals.html", "Offers", "deals"], ["assess.html", "Find your setup", "assess"], ["contact.html", "Contact", "contact"]];
     $("#site-header").innerHTML = '<header class="nav"><div class="wrap"><a href="index.html" aria-label="Doona home"><img class="logo" src="logo.svg" alt="Doona"></a><nav id="menu" aria-label="Main">' +
       links.map(function (l) { return '<a href="' + l[0] + '"' + (l[2] === page ? ' aria-current="page"' : "") + ">" + l[1] + "</a>"; }).join("") + '</nav><div class="tools">' + themeButton() +
-      '<a href="cart.html" class="icon-btn" aria-label="Cart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="badge" id="badge" hidden></span></a>' +
+      '<button class="icon-btn" id="acct-btn" aria-label="Your account"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="dot" id="acct-dot" hidden></span></button><a href="saved.html" class="icon-btn" aria-label="Shortlist">' + HEART + '<span class="badge" id="saved-badge" hidden></span></a><a href="cart.html" id="cart-link" class="icon-btn" aria-label="Basket"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="badge" id="badge" hidden></span></a>' +
       '<button class="icon-btn menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div></div></header>';
     $("#site-footer").innerHTML = '<footer class="footer"><div class="wrap"><div class="cols"><div><h4>Visit</h4><p>' + SITE.address + "</p><p>" + SITE.hours + "</p></div><div><h4>Call or message</h4>" +
-      SITE.tel.map(function (t) { return '<p><a href="' + tel(t) + '">' + t + "</a></p>"; }).join("") + '<p><a href="https://wa.me/' + SITE.wa + '">WhatsApp ' + SITE.waShow + '</a></p><p><a href="mailto:' + SITE.email + '">' + SITE.email + '</a></p></div><div><h4>Explore</h4><p><a href="services.html">Services</a></p><p><a href="shop.html">Shop</a></p><p><a href="assess.html">Find your setup</a></p><p><a href="survey.html">Book a site survey</a></p><p><a href="track.html">Track an order</a></p><p><a href="contact.html">Request a quote</a></p></div></div>' + socials() + '<p>© ' + new Date().getFullYear() + " Doona Security &amp; Surveillance. All rights reserved. " + SITE.emergency + '. <a href="privacy.html"><u>Privacy</u></a> · <a href="terms.html"><u>Terms</u></a></p></div></footer>';
+      SITE.tel.map(function (t) { return '<p><a href="' + tel(t) + '">' + t + "</a></p>"; }).join("") + '<p><a href="https://wa.me/' + SITE.wa + '">WhatsApp ' + SITE.waShow + '</a></p><p><a href="mailto:' + SITE.email + '">' + SITE.email + '</a></p></div><div><h4>Explore</h4><p><a href="services.html">Services</a></p><p><a href="shop.html">Shop</a></p><p><a href="assess.html">Find your setup</a></p><p><a href="survey.html">Book a site survey</a></p><p><a href="track.html">Track an order</a></p><p><a href="deals.html">Offers</a></p><p><a href="saved.html">Shortlist</a></p><p><a href="careers.html">Careers</a></p><p><a href="contact.html">Request a quote</a></p></div></div>' + socials() + '<p>© ' + new Date().getFullYear() + " Doona Security &amp; Surveillance. All rights reserved. " + SITE.emergency + '. <a href="privacy.html"><u>Privacy</u></a> · <a href="terms.html"><u>Terms</u></a></p></div></footer>';
     var wa = function (t) { return "https://wa.me/" + SITE.wa + "?text=" + encodeURIComponent(t); };
     var chat = document.createElement("div"); chat.className = "chat";
     chat.innerHTML = '<div class="chat-nudge" id="nudge" hidden><span id="nudge-t">Need help? Chat with us on WhatsApp</span><button id="nudge-x" aria-label="Dismiss">×</button></div>' +
@@ -116,7 +128,16 @@
     }
     $("#theme").onclick = flip;
     $("#menu-btn").onclick = function () { var o = $("#menu").classList.toggle("open"); this.setAttribute("aria-expanded", o); };
-    badge();
+    badge(); paintSaved(); paintAccount();
+    var dr = document.createElement("div");
+    var panel = function (id, title) { return '<aside class="drawer" id="' + id + '" aria-label="' + title + '" aria-hidden="true"><div class="d-head"><h2>' + title + '</h2><button class="icon-btn" data-close aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="d-body" id="' + id + '-body"></div></aside>'; };
+    dr.innerHTML = '<div class="scrim" id="scrim" hidden></div>' + panel("basket", "Your basket") + panel("account", "Your account");
+    document.body.appendChild(dr);
+    $("#cart-link").onclick = function (e) { if (document.body.dataset.page === "cart") return; e.preventDefault(); openDrawer("basket"); };
+    $("#acct-btn").onclick = function () { openDrawer("account"); };
+    $("#scrim").onclick = function () { closeDrawers(); };
+    dr.addEventListener("click", function (e) { if (e.target.closest("[data-close]")) closeDrawers(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawers(); });
   }
 
   /* ---------- scroll reveal ---------- */
@@ -127,28 +148,183 @@
     els.forEach(function (e, i) { e.style.transitionDelay = (e.dataset.delay || 0) + "ms"; io.observe(e); });
   }
 
+  /* ---------- shortlist (saved items) ---------- */
+  var Saved = {
+    get: function () { try { return JSON.parse(localStorage.getItem("doona-saved") || "[]"); } catch (e) { return []; } },
+    has: function (id) { return this.get().indexOf(String(id)) > -1; },
+    toggle: function (id) { var l = this.get(), i = l.indexOf(String(id)); if (i > -1) l.splice(i, 1); else l.push(String(id)); try { localStorage.setItem("doona-saved", JSON.stringify(l)); } catch (e) {} paintSaved(); return i === -1; }
+  };
+  function paintSaved() { var n = Saved.get().length, b = $("#saved-badge"); if (b) { b.hidden = n === 0; b.textContent = n; } }
+  function paintAccount() { var d = $("#acct-dot"); if (d) d.hidden = !U; }
+  var HEART = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+
   /* ---------- product cards ---------- */
+  function offer(p) { return p.old_price_ugx && p.old_price_ugx > p.price_ugx ? Math.round((1 - p.price_ugx / p.old_price_ugx) * 100) : 0; }
+  function priceHtml(p) { return (offer(p) ? '<s class="old">' + ugx(p.old_price_ugx) + "</s> " : "") + ugx(p.price_ugx); }
+  function heart(p, inline) {
+    var on = Saved.has(p.id);
+    return '<button class="p-heart' + (inline ? " inline" : "") + '" data-save="' + esc(p.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? "Remove from shortlist" : "Add to shortlist") + '">' + HEART + (inline ? "<span>Shortlist</span>" : "") + "</button>";
+  }
   function card(p) {
     var link = "product.html?slug=" + encodeURIComponent(p.slug);
     return '<article class="p reveal"><div class="p-media"><a class="p-img" href="' + link + '" aria-label="' + esc(p.name) + '">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" loading="lazy">' : "") + "</a>" +
-      '<button class="p-add" data-add="' + esc(p.id) + '"' + (p.in_stock ? "" : " disabled") + ">" + (p.in_stock ? "Add to cart" : "Out of stock") + "</button></div>" +
-      '<div class="p-info"><div><a class="p-name" href="' + link + '">' + esc(p.name) + '</a><div class="p-cat">' + esc(p.category) + '</div></div><span class="p-price">' + ugx(p.price_ugx) + "</span></div></article>";
+      (offer(p) ? '<span class="p-tag">−' + offer(p) + "%</span>" : "") + heart(p) +
+      '<button class="p-add" data-add="' + esc(p.id) + '"' + (p.in_stock ? "" : " disabled") + ">" + (p.in_stock ? "Add to basket" : "Out of stock") + "</button></div>" +
+      '<div class="p-info"><div><a class="p-name" href="' + link + '">' + esc(p.name) + '</a><div class="p-cat">' + esc(p.category) + '</div></div><span class="p-price">' + priceHtml(p) + "</span></div></article>";
   }
+
+  /* ---------- slide-in panels (basket + account) ---------- */
+  function openDrawer(id) {
+    closeDrawers(true);
+    var d = $("#" + id), s = $("#scrim"); if (!d) return;
+    if (id === "basket") basket($("#basket-body"), true); else account($("#account-body"));
+    d.classList.add("open"); d.setAttribute("aria-hidden", "false"); s.hidden = false;
+    requestAnimationFrame(function () { s.classList.add("on"); });
+    document.documentElement.classList.add("noscroll");
+    var c = d.querySelector("[data-close]"); if (c) c.focus();
+  }
+  function closeDrawers(keep) {
+    document.querySelectorAll(".drawer.open").forEach(function (d) { d.classList.remove("open"); d.setAttribute("aria-hidden", "true"); });
+    if (keep) return;
+    var s = $("#scrim"); if (!s) return;
+    s.classList.remove("on"); setTimeout(function () { if (!s.classList.contains("on")) s.hidden = true; }, 350);
+    document.documentElement.classList.remove("noscroll");
+  }
+
+  /* ---------- basket (used by the slide-in panel and the cart page) ---------- */
+  function basket(root, inDrawer) {
+    var q = function (s) { return root.querySelector(s); };
+    function draw() {
+      var l = Cart.get();
+      if (!l.length) { root.innerHTML = '<p class="lede" style="margin:8px 0 24px;font-size:20px">Your basket is empty.</p><a class="btn" href="shop.html">Browse the shop</a>'; return; }
+      var lines = l.map(function (i) {
+        return '<div class="line"><img src="' + esc(i.image || "logo.svg") + '" alt=""><div><b>' + esc(i.name) + '</b><div class="qty"><button aria-label="Remove one" data-q="' + esc(i.id) + '" data-d="-1">−</button>' + i.qty + '<button aria-label="Add one" data-q="' + esc(i.id) + '" data-d="1">+</button></div></div><span class="price">' + ugx(i.price * i.qty) + "</span></div>";
+      }).join("");
+      root.innerHTML = '<div class="' + (inDrawer ? "stack" : "split") + '" style="align-items:start"><div>' + lines + '<p class="price b-total">Total ' + ugx(Cart.total()) + "</p></div>" +
+        '<form class="form order"><h3>Your details</h3><input name="name" placeholder="Full name" required autocomplete="name"><input name="phone" placeholder="Phone number" required autocomplete="tel" inputmode="tel"><input name="email" type="email" placeholder="Email (optional)" autocomplete="email">' +
+        '<select name="delivery_method" aria-label="Delivery"><option value="delivery">Deliver in Gulu</option><option value="collect">Collect in store, Pece Laroo</option></select><input name="address" placeholder="Delivery address in Gulu or town" required>' +
+        '<select name="payment_method" aria-label="Payment method"><option value="mtn_momo">Pay with MTN Mobile Money</option><option value="airtel_money">Pay with Airtel Money</option><option value="pay_on_delivery">Pay on collection / delivery</option><option value="bank_transfer">Bank transfer</option></select>' +
+        '<label class="check"><input type="checkbox" name="install"><span>Include an installation quote. Installation starts after a 60% deposit.</span></label>' +
+        '<textarea name="notes" placeholder="Notes (optional)" rows="3"></textarea><input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="note err" role="alert" hidden></div><button class="btn go">Place order</button><a class="btn ghost wa" href="#">Order via WhatsApp instead ›</a></form></div>';
+      q(".wa").href = "https://wa.me/" + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, I would like to order: " + l.map(function (i) { return i.qty + " x " + i.name; }).join(", ") + ". Total " + ugx(Cart.total()) + ".");
+      root.querySelectorAll("[data-q]").forEach(function (b) { b.onclick = function () { var it = Cart.get().filter(function (x) { return x.id === b.dataset.q; })[0]; Cart.setQty(b.dataset.q, it.qty + Number(b.dataset.d)); draw(); }; });
+      var sel = q('[name="delivery_method"]'), addr = q('[name="address"]');
+      sel.onchange = function () { var d = sel.value === "delivery"; addr.hidden = !d; addr.required = d; };
+      q("form").onsubmit = submit;
+      if (U) {
+        q('[name="name"]').value = U.name || ""; q('[name="phone"]').value = U.phone || ""; q('[name="email"]').value = U.email || "";
+        api("orders?select=address,delivery_method&order=created_at.desc&limit=1").then(function (r) { if (r && r[0] && r[0].delivery_method !== "collect" && r[0].address && !addr.value) addr.value = r[0].address; }).catch(function () {});
+      }
+    }
+    function submit(e) {
+      e.preventDefault(); var go = q(".go"), err = q(".err"), f = Object.fromEntries(new FormData(e.target)), l = Cart.get(), total = Cart.total();
+      if (f.delivery_method === "collect") f.address = "Collect in store";
+      var notes = (f.install ? "[Wants installation quote] " : "") + (f.notes || "");
+      err.hidden = true; go.disabled = true; go.textContent = "Placing order…";
+      var done = function (id) {
+        var text = "New Doona order " + id + ": " + l.map(function (i) { return i.qty + " x " + i.name; }).join(", ") + ". Total " + ugx(total) + ". " + f.name + ", " + f.phone + ", " + f.address + ". Payment: " + f.payment_method + "." + (f.install ? " Please include an installation quote." : "");
+        Cart.clear();
+        root.innerHTML = '<div class="note ok" style="margin-top:8px">Your order reference is <b>' + esc(id) + "</b>. We will call you to confirm delivery and payment." + (f.install ? " We will also arrange a site survey for the installation." : "") + '</div><div class="row" style="margin-top:16px"><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent(text) + '">Confirm on WhatsApp</a><a class="btn ghost" href="track.html?ref=' + encodeURIComponent(id) + '">Track this order ›</a></div>';
+        if (!inDrawer && document.querySelector("h1")) document.querySelector("h1").textContent = "Order received";
+      };
+      if (f.website) return done("pending");
+      if (!LIVE) return done("pending");
+      api("rpc/place_order", { method: "POST", body: { customer: { name: f.name, phone: f.phone, email: f.email, address: f.address, delivery_method: f.delivery_method, payment_method: f.payment_method, notes: notes }, items: l.map(function (i) { return { id: i.id, qty: i.qty }; }) } })
+        .then(function (id) { done(String(id).slice(0, 8).toUpperCase()); })
+        .catch(function () { err.textContent = "We could not save your order. Check your details and try again, or message us on WhatsApp."; err.hidden = false; go.disabled = false; go.textContent = "Place order"; });
+    }
+    draw();
+  }
+
+  /* ---------- account panel ---------- */
+  function account(root) {
+    var q = function (s) { return root.querySelector(s); };
+    if (!LIVE) { root.innerHTML = '<p class="muted">Accounts switch on once the shop is connected to Supabase.</p>'; return; }
+    if (U) {
+      root.innerHTML = '<p class="lede" style="font-size:24px;margin-bottom:4px">Hello, ' + esc((U.name || U.email).split(" ")[0]) + '</p><p class="muted">' + esc(U.email) + '</p><h3 style="margin:28px 0 12px">Your orders</h3><div class="acc-orders"><p class="muted">Loading…</p></div><p style="margin-top:28px"><button class="btn ghost acc-out">Sign out</button></p>';
+      api("orders?select=id,created_at,status,total_ugx,order_items(name,qty)&order=created_at.desc&limit=20").then(function (rows) {
+        q(".acc-orders").innerHTML = rows && rows.length ? rows.map(function (o) {
+          var ref = String(o.id).slice(0, 8).toUpperCase();
+          return '<a class="acc-order" href="track.html?ref=' + ref + '"><div><b>#' + ref + '</b><span class="muted"> · ' + new Date(o.created_at).toLocaleDateString("en-UG", { day: "numeric", month: "short" }) + '</span></div><div class="muted">' + (o.order_items || []).map(function (i) { return i.qty + " × " + esc(i.name); }).join(", ") + '</div><div class="acc-meta"><span>' + ugx(o.total_ugx) + '</span><span class="status">' + esc(o.status) + "</span></div></a>";
+        }).join("") : '<p class="muted">No orders yet. Orders you place while signed in show up here.</p>';
+      }).catch(function () { q(".acc-orders").innerHTML = '<p class="muted">We could not load your orders.</p>'; });
+      q(".acc-out").onclick = function () { saveU(null); account(root); };
+      return;
+    }
+    root.innerHTML = '<p class="muted" style="margin-bottom:16px">Track your orders and check out faster. You can still order without an account.</p><div class="chips"><button class="chip" data-tab="in" aria-pressed="true">Sign in</button><button class="chip" data-tab="up" aria-pressed="false">Create account</button></div>' +
+      '<form class="form f-in" style="max-width:none"><input name="email" type="email" placeholder="Email" required autocomplete="username"><input name="password" type="password" placeholder="Password" required autocomplete="current-password"><div class="note" role="alert" hidden></div><button class="btn">Sign in</button></form>' +
+      '<form class="form f-up" style="max-width:none" hidden><input name="name" placeholder="Full name" required autocomplete="name"><input name="phone" placeholder="Phone number" required autocomplete="tel" inputmode="tel"><input name="email" type="email" placeholder="Email" required autocomplete="email"><input name="password" type="password" minlength="6" placeholder="Password (6 or more characters)" required autocomplete="new-password"><div class="note" role="alert" hidden></div><button class="btn">Create account</button></form>';
+    root.querySelectorAll("[data-tab]").forEach(function (b) { b.onclick = function () { var up = b.dataset.tab === "up"; root.querySelectorAll("[data-tab]").forEach(function (c) { c.setAttribute("aria-pressed", c === b); }); q(".f-in").hidden = up; q(".f-up").hidden = !up; }; });
+    function handle(form, call) {
+      form.onsubmit = function (e) {
+        e.preventDefault(); var n = form.querySelector(".note"), b = form.querySelector(".btn"), f = Object.fromEntries(new FormData(form)); n.hidden = true; b.disabled = true;
+        call(f).then(function (j) {
+          if (j && j.access_token) { saveU(toU(j)); account(root); }
+          else { n.className = "note ok"; n.textContent = "We sent a confirmation link to your email. Confirm it, then sign in."; n.hidden = false; b.disabled = false; }
+        }).catch(function (er) { n.className = "note"; n.textContent = er.message; n.hidden = false; b.disabled = false; });
+      };
+    }
+    handle(q(".f-in"), function (f) { return uCall("token?grant_type=password", { email: f.email.trim(), password: f.password }); });
+    handle(q(".f-up"), function (f) { return uCall("signup", { email: f.email.trim(), password: f.password, data: { name: f.name, phone: f.phone } }); });
+  }
+
+  /* ---------- photo helpers for the site survey ---------- */
+  function shrink(file) {
+    return new Promise(function (res) {
+      try {
+        var url = URL.createObjectURL(file), img = new Image();
+        img.onload = function () {
+          var s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+          c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+          c.toBlob(function (b) { res(b || file); }, "image/jpeg", 0.8);
+        };
+        img.onerror = function () { res(file); }; img.src = url;
+      } catch (e) { res(file); }
+    });
+  }
+  function uploadPhoto(path, blob) {
+    return userToken().then(function (tok) {
+      var k = CFG.SUPABASE_ANON_KEY, h = { apikey: k, "Content-Type": blob.type || "image/jpeg" };
+      if (tok) h.Authorization = "Bearer " + tok; else if (k.indexOf("eyJ") === 0) h.Authorization = "Bearer " + k;
+      return fetch(CFG.SUPABASE_URL + "/storage/v1/object/site-photos/" + path, { method: "POST", headers: h, body: blob });
+    }).then(function (r) { if (!r.ok) throw new Error("upload"); return path; });
+  }
+
   document.addEventListener("click", function (e) {
+    var h = e.target.closest("[data-save]");
+    if (h) {
+      var on = Saved.toggle(h.dataset.save); h.setAttribute("aria-pressed", on); h.setAttribute("aria-label", on ? "Remove from shortlist" : "Add to shortlist");
+      if (document.body.dataset.page === "saved" && !on) pages.saved();
+      return;
+    }
     var b = e.target.closest("[data-add]"); if (!b) return;
     getProducts().then(function (ps) {
       var p = ps.filter(function (x) { return String(x.id) === b.dataset.add; })[0]; if (!p) return;
       Cart.add(p); var old = b.textContent; b.textContent = "Added"; setTimeout(function () { b.textContent = old; }, 1400);
+      if (document.body.dataset.page !== "cart") openDrawer("basket");
     });
   });
 
   /* ---------- pages ---------- */
   var pages = {
     home: function () {
-      var root = $("#cats"); if (!root) return;
-      root.innerHTML = CATEGORIES.map(function (c, i) {
+      var root = $("#cats");
+      if (root) root.innerHTML = CATEGORIES.map(function (c, i) {
         return '<div class="reveal" data-delay="' + (i % 5) * 60 + '"><a class="cat" href="shop.html?cat=' + encodeURIComponent(c[0]) + '">' + icon(c[1], 34) + "<span>" + esc(c[0]) + "</span></a></div>";
       }).join("");
+      var reel = $("#reel");
+      if (reel) {
+        var step = function () { var s = reel.querySelector(".slide"); return s ? s.getBoundingClientRect().width + 16 : 300; };
+        var next = function () { var end = reel.scrollLeft + reel.clientWidth >= reel.scrollWidth - 8; reel.scrollTo({ left: end ? 0 : reel.scrollLeft + step(), behavior: "smooth" }); };
+        $("#reel-next").onclick = next;
+        $("#reel-prev").onclick = function () { reel.scrollTo({ left: reel.scrollLeft <= 4 ? reel.scrollWidth : reel.scrollLeft - step(), behavior: "smooth" }); };
+        var timer = null, stop = function () { clearInterval(timer); timer = null; }, play = function () { if (timer || matchMedia("(prefers-reduced-motion: reduce)").matches) return; timer = setInterval(next, 4500); };
+        ["mouseenter", "touchstart", "focusin"].forEach(function (ev) { reel.addEventListener(ev, stop, { passive: true }); });
+        ["mouseleave", "focusout"].forEach(function (ev) { reel.addEventListener(ev, function () { if (visible) play(); }); });
+        var visible = false;
+        if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; visible ? play() : stop(); }, { threshold: 0.3 }).observe(reel);
+      }
       reveal();
     },
     shop: function () {
@@ -171,42 +347,11 @@
         if (!p) { root.innerHTML = "<h1>Product not found</h1><p style=\"margin-top:16px\"><a class=\"btn ghost\" href=\"shop.html\">Back to the shop ›</a></p>"; return; }
         document.title = p.name + " | Doona";
         root.innerHTML = '<div class="split">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" style="aspect-ratio:1;object-fit:cover">' : "") +
-          '<div><span class="pill">' + esc(p.category) + '</span><h1 style="font-size:clamp(32px,5vw,52px)">' + esc(p.name) + '</h1><p class="lede" style="margin:16px 0">' + esc(p.description) + '</p><p class="price" style="font-size:28px;margin-bottom:24px">' + ugx(p.price_ugx) +
-          '</p><div class="row"><button class="btn" data-add="' + esc(p.id) + '"' + (p.in_stock ? "" : " disabled") + ">" + (p.in_stock ? "Add to cart" : "Out of stock") + '</button><a class="btn ghost" href="contact.html">Ask about installation ›</a></div></div></div>';
+          '<div><span class="pill">' + esc(p.category) + '</span><h1 style="font-size:clamp(32px,5vw,52px)">' + esc(p.name) + '</h1><p class="lede" style="margin:16px 0">' + esc(p.description) + '</p><p class="price" style="font-size:28px;margin-bottom:24px">' + priceHtml(p) +
+          '</p><div class="row"><button class="btn" data-add="' + esc(p.id) + '"' + (p.in_stock ? "" : " disabled") + ">" + (p.in_stock ? "Add to basket" : "Out of stock") + '</button>' + heart(p, true) + '<a class="btn ghost" href="contact.html">Ask about installation ›</a></div></div></div>';
       });
     },
-    cart: function () {
-      var root = $("#cart-root");
-      function draw() {
-        var l = Cart.get();
-        if (!l.length) { root.innerHTML = '<p class="lede" style="margin:16px 0 24px">Your cart is empty.</p><a class="btn" href="shop.html">Browse the shop</a>'; return; }
-        root.innerHTML = '<div class="split" style="align-items:start;margin-top:32px"><div>' + l.map(function (i) {
-          return '<div class="line"><img src="' + esc(i.image || "logo.svg") + '" alt=""><div><b>' + esc(i.name) + '</b><div class="qty"><button aria-label="Remove one" data-q="' + esc(i.id) + '" data-d="-1">−</button>' + i.qty + '<button aria-label="Add one" data-q="' + esc(i.id) + '" data-d="1">+</button></div></div><span class="price">' + ugx(i.price * i.qty) + "</span></div>";
-        }).join("") + '<p class="price" style="font-size:24px;margin-top:20px">Total ' + ugx(Cart.total()) + '</p></div>' +
-          '<form class="form" id="order"><h3>Delivery details</h3><input name="name" placeholder="Full name" required autocomplete="name"><input name="phone" placeholder="Phone number" required autocomplete="tel" inputmode="tel"><input name="email" type="email" placeholder="Email (optional)" autocomplete="email"><select name="delivery_method" id="dm" aria-label="Delivery"><option value="delivery">Deliver in Gulu</option><option value="collect">Collect in store, Pece Laroo</option></select><input name="address" id="addr" placeholder="Delivery address in Gulu or town" required>' +
-          '<select name="payment_method" aria-label="Payment method"><option value="mtn_momo">Pay with MTN Mobile Money</option><option value="airtel_money">Pay with Airtel Money</option><option value="pay_on_delivery">Pay on collection / delivery</option><option value="bank_transfer">Bank transfer</option></select><textarea name="notes" placeholder="Notes (optional)" rows="3"></textarea><input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="note" id="err" role="alert" hidden></div><button class="btn" id="go">Place order</button><a class="btn ghost" id="wa" href="#">Order via WhatsApp instead ›</a></form></div>';
-        $("#wa").href = "https://wa.me/" + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, I would like to order: " + l.map(function (i) { return i.qty + " x " + i.name; }).join(", ") + ". Total " + ugx(Cart.total()) + ".");
-        root.querySelectorAll("[data-q]").forEach(function (b) { b.onclick = function () { var it = Cart.get().filter(function (x) { return x.id === b.dataset.q; })[0]; Cart.setQty(b.dataset.q, it.qty + Number(b.dataset.d)); draw(); }; });
-        $("#dm").onchange = function () { var d = this.value === "delivery"; $("#addr").hidden = !d; $("#addr").required = d; };
-        $("#order").onsubmit = submit;
-      }
-      function submit(e) {
-        e.preventDefault(); var go = $("#go"), err = $("#err"), f = Object.fromEntries(new FormData(e.target)), l = Cart.get(), total = Cart.total();
-        if (f.delivery_method === "collect") f.address = "Collect in store"; err.hidden = true; go.disabled = true; go.textContent = "Placing order…";
-        var done = function (id) {
-          var text = "New Doona order " + id + ": " + l.map(function (i) { return i.qty + " x " + i.name; }).join(", ") + ". Total " + ugx(total) + ". " + f.name + ", " + f.phone + ", " + f.address + ". Payment: " + f.payment_method + ".";
-          Cart.clear();
-          root.innerHTML = '<div class="note ok" style="max-width:560px;margin-top:24px">Your order reference is <b>' + esc(id) + '</b>. We will call you to confirm delivery and payment.</div><div class="row" style="margin-top:16px"><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent(text) + '">Confirm on WhatsApp</a><a class="btn ghost" href="track.html?ref=' + encodeURIComponent(id) + '">Track this order ›</a></div>';
-          document.querySelector("h1").textContent = "Order received";
-        };
-        if (f.website) return done("pending");
-        if (!LIVE) return done("pending");
-        api("rpc/place_order", { method: "POST", body: { customer: { name: f.name, phone: f.phone, email: f.email, address: f.address, delivery_method: f.delivery_method, payment_method: f.payment_method, notes: f.notes }, items: l.map(function (i) { return { id: i.id, qty: i.qty }; }) } })
-          .then(function (id) { done(String(id).slice(0, 8).toUpperCase()); })
-          .catch(function () { err.textContent = "We could not save your order. Check your details and try again, or message us on WhatsApp."; err.hidden = false; go.disabled = false; go.textContent = "Place order"; });
-      }
-      draw();
-    },
+    cart: function () { basket($("#cart-root"), false); },
     assess: function () {
       var root = $("#assess-root");
       var Q = [
@@ -265,9 +410,16 @@
       $("#track").onsubmit = function (e) { e.preventDefault(); go(inp.value); };
     },
     survey: function () {
-      var f = $("#survey"), pre = new URLSearchParams(location.search).get("services");
+      var f = $("#survey"), pre = new URLSearchParams(location.search).get("services"), files = [];
       var d = $("#visit"); d.min = new Date().toISOString().slice(0, 10);
       if (pre) { var want = pre.split("|"); f.querySelectorAll('input[name="services"]').forEach(function (c) { if (want.indexOf(c.value) > -1) c.checked = true; }); }
+      var input = $("#photos"), thumbs = $("#thumbs");
+      function paint() {
+        thumbs.innerHTML = files.map(function (fl, i) { return '<div class="thumb"><img src="' + URL.createObjectURL(fl) + '" alt=""><button type="button" data-rm="' + i + '" aria-label="Remove photo">×</button></div>'; }).join("");
+        $("#photo-count").textContent = files.length ? files.length + " of 5 added" : "";
+      }
+      input.onchange = function () { Array.prototype.slice.call(input.files).forEach(function (fl) { if (files.length < 5 && /^image\//.test(fl.type)) files.push(fl); }); input.value = ""; paint(); };
+      thumbs.onclick = function (e) { var b = e.target.closest("[data-rm]"); if (!b) return; files.splice(Number(b.dataset.rm), 1); paint(); };
       f.onsubmit = function (e) {
         e.preventDefault();
         var fd = new FormData(f), r = Object.fromEntries(fd), go = $("#ssend"), err = $("#serr");
@@ -275,15 +427,60 @@
         var row = { name: r.name, phone: r.phone, area: r.area, visit_date: r.visit_date || null, property_type: r.property || "", size: r.size || "", walls: r.walls || "", existing_systems: r.existing, power: r.power || "", internet: r.internet || "", services: r.services, timing: r.timing || "", notes: r.notes || "" };
         var text = "Site survey from " + row.name + " (" + row.phone + "). Area: " + row.area + ". Property: " + row.property_type + ", " + (row.size || "size not given") + ". Walls: " + (row.walls || "-") + ". Existing: " + (row.existing_systems || "-") + ". Power: " + (row.power || "-") + ". Internet: " + (row.internet || "-") + ". Needs: " + (row.services || "-") + ". Start: " + (row.timing || "-") + ". Visit date: " + (row.visit_date || "-") + ". Notes: " + (row.notes || "-");
         err.hidden = true;
-        var done = function () {
-          f.outerHTML = '<div class="note ok">Thank you. We have your brief and will call you to arrange the visit. Installation starts after a 60% deposit of the agreed quote.</div><div class="row" style="margin-top:20px"><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, I just sent a site survey (" + row.name + "). Here are photos of the site.") + '">Send site photos on WhatsApp</a><a class="btn ghost" href="index.html">Back to home ›</a></div>';
+        var done = function (failed) {
+          f.outerHTML = '<div class="note ok">Thank you. We have your brief and will call you to arrange the visit. Installation starts after a 60% deposit of the agreed quote.' + (failed ? " " + failed + (failed === 1 ? " photo" : " photos") + " could not upload, so please send " + (failed === 1 ? "it" : "them") + " on WhatsApp." : "") + '</div><div class="row" style="margin-top:20px"><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, I just sent a site survey (" + row.name + "). Here are photos of the site.") + '">Send site photos on WhatsApp</a><a class="btn ghost" href="index.html">Back to home ›</a></div>';
           document.querySelector("h1").textContent = "Brief received";
         };
-        if (r.website) return done();
+        if (r.website) return done(0);
         if (!LIVE) { location.href = "https://wa.me/" + SITE.wa + "?text=" + encodeURIComponent(text); return; }
         go.disabled = true; go.textContent = "Sending…";
-        api("site_surveys", { method: "POST", headers: { Prefer: "return=minimal" }, body: row }).then(done)
+        var folder = window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2), paths = [], failed = 0;
+        files.reduce(function (p, fl, i) {
+          return p.then(function () {
+            go.textContent = "Uploading photo " + (i + 1) + " of " + files.length + "…";
+            return shrink(fl).then(function (b) { return uploadPhoto(folder + "/" + (i + 1) + ".jpg", b); }).then(function (path) { paths.push(path); }).catch(function () { failed++; });
+          });
+        }, Promise.resolve()).then(function () {
+          if (paths.length) row.photos = paths.join("\n");
+          go.textContent = "Sending…";
+          return api("site_surveys", { method: "POST", headers: { Prefer: "return=minimal" }, body: row });
+        }).then(function () { done(failed); })
           .catch(function () { err.hidden = false; go.disabled = false; go.textContent = "Send site brief"; });
+      };
+    },
+    saved: function () {
+      var root = $("#saved-root");
+      getProducts().then(function (all) {
+        var ids = Saved.get(), list = all.filter(function (p) { return ids.indexOf(String(p.id)) > -1; });
+        if (!list.length) { root.innerHTML = '<div class="empty"><p class="lede" style="margin:0 auto 20px">Your shortlist is empty. Tap the heart on any product to keep it here.</p><a class="btn" href="shop.html">Browse the shop</a></div>'; return; }
+        var text = "Hello Doona, please give me a kit price for these, installation included: " + list.map(function (p) { return p.name; }).join(", ") + ".";
+        root.innerHTML = '<div class="shop-grid" style="padding-bottom:32px">' + list.map(card).join("") + '</div><div class="row" style="padding-bottom:96px"><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent(text) + '">Ask for a kit price on WhatsApp</a><a class="btn ghost" href="survey.html">Book a site survey ›</a></div>';
+        reveal();
+      });
+    },
+    deals: function () {
+      var root = $("#deals-root");
+      getProducts().then(function (all) {
+        var list = all.filter(function (p) { return offer(p) > 0 && p.in_stock; });
+        var ask = '<a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, do you have any offers or kit packages right now?") + '">Ask about kit prices</a>';
+        root.innerHTML = list.length ? '<div class="shop-grid" style="padding-bottom:32px">' + list.map(card).join("") + '</div><div class="row" style="padding-bottom:96px">' + ask + '<span class="muted">Buying several items? We price full kits including installation.</span></div>'
+          : '<div class="empty"><p class="lede" style="margin:0 auto 20px">No offers on the shelf right now.</p>' + ask + "</div>";
+        reveal();
+      });
+    },
+    careers: function () {
+      var f = $("#apply");
+      f.onsubmit = function (e) {
+        e.preventDefault();
+        var fd = new FormData(f), r = Object.fromEntries(fd), go = $("#asend"), err = $("#aerr");
+        var row = { name: r.name, phone: r.phone, role: r.role, skills: fd.getAll("skills").join(", "), experience: r.experience || "", area: r.area || "", message: r.message || "" };
+        var ok = function () { f.outerHTML = '<div class="note ok">Thank you. We have your details and will call you if there is a fit.</div>'; };
+        err.hidden = true;
+        if (r.website) return ok();
+        if (!LIVE) { location.href = "https://wa.me/" + SITE.wa + "?text=" + encodeURIComponent("Job enquiry: " + row.name + " (" + row.phone + "), " + row.role + ". Skills: " + (row.skills || "-") + ". Experience: " + (row.experience || "-") + ". " + row.message); return; }
+        go.disabled = true; go.textContent = "Sending…";
+        api("job_applications", { method: "POST", headers: { Prefer: "return=minimal" }, body: row }).then(ok)
+          .catch(function () { err.hidden = false; go.disabled = false; go.textContent = "Send my details"; });
       };
     },
     contact: function () {
