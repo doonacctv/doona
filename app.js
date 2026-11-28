@@ -75,7 +75,7 @@
   var Cart = {
     get: function () { try { return JSON.parse(localStorage.getItem("doona-cart") || "[]"); } catch (e) { return []; } },
     set: function (l) { try { localStorage.setItem("doona-cart", JSON.stringify(l)); } catch (e) {} badge(); },
-    add: function (p) { var l = this.get(), x = l.filter(function (i) { return i.id === p.id; })[0]; if (x) x.qty++; else l.push({ id: p.id, name: p.name, price: p.price_ugx, image: p.image_url, qty: 1 }); this.set(l); },
+    add: function (p) { var l = this.get(), x = l.filter(function (i) { return i.id === p.id; })[0]; if (x) x.qty++; else l.push({ id: p.id, name: p.name, price: p.price_ugx, image: p.image_url, cat: p.category, qty: 1 }); this.set(l); },
     setQty: function (id, q) { var l = this.get(); l = q <= 0 ? l.filter(function (i) { return i.id !== id; }) : l.map(function (i) { if (i.id === id) i.qty = q; return i; }); this.set(l); },
     clear: function () { this.set([]); },
     count: function () { return this.get().reduce(function (n, i) { return n + i.qty; }, 0); },
@@ -100,15 +100,33 @@
   }
 
   /* ---------- header + footer ---------- */
+  /* ---------- opening status (Uganda time) ---------- */
+  function shopStatus() {
+    try {
+      var g = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Kampala", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date()).forEach(function (x) { g[x.type] = x.value; });
+      var m = (parseInt(g.hour, 10) % 24) * 60 + parseInt(g.minute, 10), d = g.weekday, sun = d === "Sun";
+      if (!sun && m >= 480 && m < 1050) return { cls: "on", text: "Open now · until 5:30pm" };
+      var nxt = sun || (d === "Sat" && m >= 1050) ? "Monday 8:00am" : (m < 480 ? "today 8:00am" : "tomorrow 8:00am");
+      return { cls: "off", text: "Closed · opens " + nxt };
+    } catch (e) { return { cls: "off", text: SITE.hours }; }
+  }
+  function statusHtml() { var s = shopStatus(); return '<i class="sdot ' + s.cls + '"></i>' + s.text + '<span class="long"> · Emergency support 24/7</span>'; }
+
   function chrome() {
     var page = document.body.dataset.page;
     var links = [["index.html", "Home", "home"], ["services.html", "Services", "services"], ["shop.html", "Shop", "shop"], ["deals.html", "Offers", "deals"], ["assess.html", "Find your setup", "assess"], ["contact.html", "Contact", "contact"]];
-    $("#site-header").innerHTML = '<header class="nav"><div class="wrap"><a href="index.html" aria-label="Doona home"><img class="logo" src="logo.svg" alt="Doona"></a><nav id="menu" aria-label="Main">' +
+    $("#site-header").innerHTML = '<div class="topbar"><div class="wrap wide"><span id="tb-status">' + statusHtml() + '</span><span class="tb-help"><span class="long">Need help choosing or ordering?</span><a href="https://wa.me/' + SITE.wa + '"><span class="long">Sales · </span>WhatsApp</a><a href="' + tel(SITE.tel[0]) + '"><span class="long">Support · </span>Call<span class="long"> ' + SITE.tel[0] + '</span></a></span></div></div><header class="nav"><div class="wrap"><a href="index.html" aria-label="Doona home"><img class="logo" src="logo.svg" alt="Doona"></a><nav id="menu" aria-label="Main">' +
       links.map(function (l) { return '<a href="' + l[0] + '"' + (l[2] === page ? ' aria-current="page"' : "") + ">" + l[1] + "</a>"; }).join("") + '</nav><div class="tools">' + themeButton() +
       '<button class="icon-btn" id="acct-btn" aria-label="Your account"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="dot" id="acct-dot" hidden></span></button><a href="saved.html" class="icon-btn" aria-label="Shortlist">' + HEART + '<span class="badge" id="saved-badge" hidden></span></a><a href="cart.html" id="cart-link" class="icon-btn" aria-label="Basket"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="badge" id="badge" hidden></span></a>' +
       '<button class="icon-btn menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div></div></header>';
-    $("#site-footer").innerHTML = '<footer class="footer"><div class="wrap"><div class="cols"><div><h4>Visit</h4><p>' + SITE.address + "</p><p>" + SITE.hours + "</p></div><div><h4>Call or message</h4>" +
-      SITE.tel.map(function (t) { return '<p><a href="' + tel(t) + '">' + t + "</a></p>"; }).join("") + '<p><a href="https://wa.me/' + SITE.wa + '">WhatsApp ' + SITE.waShow + '</a></p><p><a href="mailto:' + SITE.email + '">' + SITE.email + '</a></p></div><div><h4>Explore</h4><p><a href="services.html">Services</a></p><p><a href="shop.html">Shop</a></p><p><a href="assess.html">Find your setup</a></p><p><a href="survey.html">Book a site survey</a></p><p><a href="track.html">Track an order</a></p><p><a href="deals.html">Offers</a></p><p><a href="saved.html">Shortlist</a></p><p><a href="careers.html">Careers</a></p><p><a href="contact.html">Request a quote</a></p></div></div>' + socials() + '<p>© ' + new Date().getFullYear() + " Doona Security &amp; Surveillance. All rights reserved. " + SITE.emergency + '. <a href="privacy.html"><u>Privacy</u></a> · <a href="terms.html"><u>Terms</u></a></p></div></footer>';
+    var fl = function (list) { return list.map(function (l) { return '<li><a href="' + l[0] + '">' + l[1] + "</a></li>"; }).join(""); };
+    $("#site-footer").innerHTML = '<footer class="footer"><div class="wrap"><div class="cols">' +
+      '<div class="f-brand"><a href="index.html" class="f-logo"><img class="logo" src="logo.svg" alt=""><b>Doona</b></a><p>Security, power and connectivity for homes and businesses, from Gulu to Northern Uganda.</p>' + socials() + "</div>" +
+      '<div><h4>Shop</h4><ul>' + fl([["shop.html", "All products"], ["deals.html", "Offers"], ["saved.html", "Shortlist"], ["track.html", "Track an order"]]) + "</ul></div>" +
+      '<div><h4>Services</h4><ul>' + fl([["services.html", "All services"], ["assess.html", "Find your setup"], ["survey.html", "Book a site survey"], ["contact.html", "Request a quote"]]) + "</ul></div>" +
+      '<div><h4>Help</h4><ul>' + fl([["delivery.html", "Delivery and collection"], ["payments.html", "Payments and deposits"], ["returns.html", "Returns and warranty"], ["faq.html", "FAQ"]]) + "</ul></div>" +
+      '<div><h4>Visit and contact</h4><ul><li>Pece Laroo, Queen\'s Avenue Road, Gulu City</li><li>' + SITE.hours + '</li><li><a href="' + tel(SITE.tel[0]) + '">' + SITE.tel[0] + '</a> · <a href="' + tel(SITE.tel[1]) + '">' + SITE.tel[1] + '</a></li><li><a href="https://wa.me/' + SITE.wa + '">WhatsApp ' + SITE.waShow + '</a></li><li><a href="mailto:' + SITE.email + '">' + SITE.email + "</a></li></ul></div>" +
+      '</div><div class="f-bottom"><span>© ' + new Date().getFullYear() + " Doona Security &amp; Surveillance. " + SITE.emergency + '.</span><span><a href="careers.html">Careers</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></span></div></div></footer>';
     var wa = function (t) { return "https://wa.me/" + SITE.wa + "?text=" + encodeURIComponent(t); };
     var chat = document.createElement("div"); chat.className = "chat";
     chat.innerHTML = '<div class="chat-nudge" id="nudge" hidden><span id="nudge-t">Need help? Chat with us on WhatsApp</span><button id="nudge-x" aria-label="Dismiss">×</button></div>' +
@@ -129,6 +147,7 @@
     $("#theme").onclick = flip;
     $("#menu-btn").onclick = function () { var o = $("#menu").classList.toggle("open"); this.setAttribute("aria-expanded", o); };
     badge(); paintSaved(); paintAccount();
+    setInterval(function () { var t = $("#tb-status"); if (t) t.innerHTML = statusHtml(); }, 60000);
     var dr = document.createElement("div");
     var panel = function (id, title) { return '<aside class="drawer" id="' + id + '" aria-label="' + title + '" aria-hidden="true"><div class="d-head"><h2>' + title + '</h2><button class="icon-btn" data-close aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="d-body" id="' + id + '-body"></div></aside>'; };
     dr.innerHTML = '<div class="scrim" id="scrim" hidden></div>' + panel("basket", "Your basket") + panel("account", "Your account");
@@ -157,6 +176,30 @@
   function paintSaved() { var n = Saved.get().length, b = $("#saved-badge"); if (b) { b.hidden = n === 0; b.textContent = n; } }
   function paintAccount() { var d = $("#acct-dot"); if (d) d.hidden = !U; }
   var HEART = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+
+  /* ---------- "Complete your setup" suggestions ---------- */
+  var SETUP_MAP = {
+    "CCTV": ["Cloud and storage", "Electricals", "Solar and back up systems"],
+    "Alarm systems": ["Electricals", "Solar and back up systems", "Access Control"],
+    "Access Control": ["Electricals", "Networking", "Alarm systems"],
+    "Networking": ["Electricals", "Cloud and storage", "Solar and back up systems"],
+    "Solar and back up systems": ["Electricals", "Electronics"],
+    "Smart homes": ["Networking", "Electricals", "Access Control"],
+    "Electricals": ["Solar and back up systems", "Electronics"],
+    "Electronics": ["Electricals", "Networking"],
+    "Cloud and storage": ["CCTV", "Networking"],
+    "Servicing": ["CCTV", "Alarm systems"]
+  };
+  var SETUP_DEFAULT = ["Electricals", "Solar and back up systems", "Networking"];
+  var HINTS = { "CCTV": "Cameras and recorders", "Cloud and storage": "Recorders and hard drives", "Electricals": "Power supplies and cables", "Solar and back up systems": "UPS and backup power", "Networking": "Switches, routers and Wi-Fi", "Access Control": "Locks, readers and keypads", "Alarm systems": "Sensors and sirens", "Electronics": "Monitors and components", "Smart homes": "Smart controls", "Servicing": "Maintenance and repairs" };
+  function setupLink(c) { return '<a class="setup-cat" href="shop.html?cat=' + encodeURIComponent(c) + '">' + catIcon(c, 22) + "<span><b>" + esc(c) + "</b><small>" + esc(HINTS[c] || "Browse") + "</small></span></a>"; }
+  function setupSection(p, all) {
+    var cats = SETUP_MAP[p.category] || SETUP_DEFAULT, picks = [];
+    cats.forEach(function (c) { all.filter(function (x) { return x.category === c && x.in_stock && x.id !== p.id; }).slice(0, 2).forEach(function (x) { if (picks.length < 4) picks.push(x); }); });
+    return '<section class="setup"><h2>Complete your setup</h2><p class="muted" style="margin:6px 0 24px">Add-ons that go with this, ordered together.</p>' +
+      (picks.length ? '<div class="shop-grid four" style="padding-bottom:24px">' + picks.map(card).join("") + "</div>" : "") +
+      '<div class="setup-cats">' + cats.map(setupLink).join("") + "</div></section>";
+  }
 
   /* ---------- product cards ---------- */
   function offer(p) { return p.old_price_ugx && p.old_price_ugx > p.price_ugx ? Math.round((1 - p.price_ugx / p.old_price_ugx) * 100) : 0; }
@@ -192,6 +235,12 @@
   }
 
   /* ---------- basket (used by the slide-in panel and the cart page) ---------- */
+  function suggest(l) {
+    var have = {}, out = [];
+    l.forEach(function (i) { if (i.cat) have[i.cat] = 1; });
+    l.forEach(function (i) { (SETUP_MAP[i.cat] || []).forEach(function (c) { if (!have[c] && out.indexOf(c) === -1) out.push(c); }); });
+    return out.length ? '<div class="b-suggest"><p class="b-sug-t">Complete your setup</p><div class="setup-cats">' + out.slice(0, 3).map(setupLink).join("") + "</div></div>" : "";
+  }
   function basket(root, inDrawer) {
     var q = function (s) { return root.querySelector(s); };
     function draw() {
@@ -200,12 +249,12 @@
       var lines = l.map(function (i) {
         return '<div class="line"><img src="' + esc(i.image || "logo.svg") + '" alt=""><div><b>' + esc(i.name) + '</b><div class="qty"><button aria-label="Remove one" data-q="' + esc(i.id) + '" data-d="-1">−</button>' + i.qty + '<button aria-label="Add one" data-q="' + esc(i.id) + '" data-d="1">+</button></div></div><span class="price">' + ugx(i.price * i.qty) + "</span></div>";
       }).join("");
-      root.innerHTML = '<div class="' + (inDrawer ? "stack" : "split") + '" style="align-items:start"><div>' + lines + '<p class="price b-total">Total ' + ugx(Cart.total()) + "</p></div>" +
+      root.innerHTML = '<div class="' + (inDrawer ? "stack" : "split") + '" style="align-items:start"><div>' + lines + '<p class="price b-total">Total ' + ugx(Cart.total()) + "</p>" + suggest(l) + "</div>" +
         '<form class="form order"><h3>Your details</h3><input name="name" placeholder="Full name" required autocomplete="name"><input name="phone" placeholder="Phone number" required autocomplete="tel" inputmode="tel"><input name="email" type="email" placeholder="Email (optional)" autocomplete="email">' +
         '<select name="delivery_method" aria-label="Delivery"><option value="delivery">Deliver in Gulu</option><option value="collect">Collect in store, Pece Laroo</option></select><input name="address" placeholder="Delivery address in Gulu or town" required>' +
         '<select name="payment_method" aria-label="Payment method"><option value="mtn_momo">Pay with MTN Mobile Money</option><option value="airtel_money">Pay with Airtel Money</option><option value="pay_on_delivery">Pay on collection / delivery</option><option value="bank_transfer">Bank transfer</option></select>' +
         '<label class="check"><input type="checkbox" name="install"><span>Include an installation quote. Installation starts after a 60% deposit.</span></label>' +
-        '<textarea name="notes" placeholder="Notes (optional)" rows="3"></textarea><input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="note err" role="alert" hidden></div><button class="btn go">Place order</button><a class="btn ghost wa" href="#">Order via WhatsApp instead ›</a></form></div>';
+        '<textarea name="notes" placeholder="Notes (optional)" rows="3"></textarea><input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="note err" role="alert" hidden></div><button class="btn go">Place order</button><a class="btn ghost wa" href="#">Order via WhatsApp instead ›</a><p class="muted" style="font-size:13px"><a href="delivery.html"><u>Delivery</u></a> · <a href="payments.html"><u>Payments</u></a> · <a href="returns.html"><u>Returns and warranty</u></a></p></form></div>';
       q(".wa").href = "https://wa.me/" + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, I would like to order: " + l.map(function (i) { return i.qty + " x " + i.name; }).join(", ") + ". Total " + ugx(Cart.total()) + ".");
       root.querySelectorAll("[data-q]").forEach(function (b) { b.onclick = function () { var it = Cart.get().filter(function (x) { return x.id === b.dataset.q; })[0]; Cart.setQty(b.dataset.q, it.qty + Number(b.dataset.d)); draw(); }; });
       var sel = q('[name="delivery_method"]'), addr = q('[name="address"]');
@@ -349,47 +398,66 @@
         root.innerHTML = '<div class="split">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" style="aspect-ratio:1;object-fit:cover">' : "") +
           '<div><span class="pill">' + esc(p.category) + '</span><h1 style="font-size:clamp(32px,5vw,52px)">' + esc(p.name) + '</h1><p class="lede" style="margin:16px 0">' + esc(p.description) + '</p><p class="price" style="font-size:28px;margin-bottom:24px">' + priceHtml(p) +
           '</p><div class="row"><button class="btn" data-add="' + esc(p.id) + '"' + (p.in_stock ? "" : " disabled") + ">" + (p.in_stock ? "Add to basket" : "Out of stock") + '</button>' + heart(p, true) + '<a class="btn ghost" href="contact.html">Ask about installation ›</a></div></div></div>';
+        root.insertAdjacentHTML("beforeend", setupSection(p, all)); reveal();
       });
     },
     cart: function () { basket($("#cart-root"), false); },
     assess: function () {
       var root = $("#assess-root");
-      var Q = [
-        { q: "What are you securing?", a: ["Home", "Shop or business", "Office", "School or institution", "Farm or large compound"] },
-        { q: "What worries you most?", a: ["Theft and break-ins", "Controlling who comes in", "Fire", "Power cuts", "Slow or no internet"] },
-        { q: "How big is the place?", a: ["Small, a few rooms", "Medium, one building", "Large, several buildings or a big compound"] },
-        { q: "Do you already have a system?", a: ["No, starting fresh", "Yes, it needs repair or an upgrade"] },
-        { q: "When do you need it?", a: ["This week", "This month", "Just planning"] }
-      ];
-      var MAP = {
-        "Theft and break-ins": ["CCTV installation & maintenance", "Burglar alarm & panic systems", "Electric fence installation"],
-        "Controlling who comes in": ["Access control & time attendance", "Intercom & video door phones", "Automatic gates & barriers"],
-        "Fire": ["Fire & alarm systems", "General electrical wiring"],
-        "Power cuts": ["UPS & power backup", "Solar systems"],
-        "Slow or no internet": ["Internet installation", "Structured cabling & Wi-Fi networks"]
+      var SQ = {
+        "CCTV installation & maintenance": ["How many cameras do you think you need?", ["1 to 4", "5 to 8", "9 to 16", "More than 16", "Not sure"]],
+        "Access control & time attendance": ["What do you want to control?", ["Doors", "Gates", "Doors and gates"]],
+        "Solar systems": ["What should the solar power?", ["Lights and small devices", "A whole home or office", "A business with heavy equipment", "Not sure"]],
+        "General electrical wiring": ["What kind of wiring job is it?", ["New building", "Rewiring", "Repairs or extra points", "Industrial work"]],
+        "Internet installation": ["Which connection would you prefer?", ["Fibre", "Wireless", "Not sure"]],
+        "Fire & alarm systems": ["How many floors or buildings?", ["One floor", "2 to 3 floors", "Several buildings"]],
+        "Electric fence installation": ["Roughly how long is the perimeter?", ["Under 50 m", "50 to 150 m", "More than 150 m", "Not sure"]],
+        "Burglar alarm & panic systems": ["How many doors and windows need sensors?", ["Up to 5", "6 to 15", "More than 15", "Not sure"]],
+        "Automatic gates & barriers": ["What type of gate is it?", ["Sliding gate", "Swing gate", "Boom barrier", "Not sure"]],
+        "Intercom & video door phones": ["How many entrances or flats?", ["One", "2 to 5", "6 or more"]],
+        "Structured cabling & Wi-Fi networks": ["How many network points do you need?", ["Under 10", "10 to 30", "More than 30", "Not sure"]],
+        "UPS & power backup": ["What must keep running in a power cut?", ["Computers and tills", "Cameras and alarms", "Lights and fridge", "The whole building"]]
       };
-      var ans = [], i = 0;
+      var GEN = [
+        ["What kind of property is it?", ["Home", "Shop or business", "Office", "School or institution", "Farm or large compound", "Factory or warehouse"], "Property"],
+        ["Do you already have a system?", ["No, starting fresh", "Yes, it needs repair or an upgrade"], "Existing system"],
+        ["When do you need it?", ["As soon as possible", "This month", "Just planning"], "Timing"]
+      ];
+      var pre = new URLSearchParams(location.search).get("services");
+      var sel = pre ? pre.split("|").filter(function (t) { return SERVICE_TITLES.indexOf(t) > -1; }) : [], qs = [], ans = [], i = 0;
+      var head = function (n, total) { return '<p class="muted">Question ' + n + " of " + total + '</p><div class="bar"><span style="width:' + ((n - 1) / total * 100) + '%"></span></div>'; };
+
+      function pick() {
+        root.innerHTML = '<div class="fade-page"><h2 style="font-size:clamp(28px,4vw,40px)">Which services do you need?</h2><p class="muted" style="margin:8px 0 24px">Tap to select. You can choose more than one.</p><div class="picks">' +
+          SERVICE_TITLES.map(function (t) { return '<button type="button" class="pick" aria-pressed="' + (sel.indexOf(t) > -1) + '" data-t="' + esc(t) + '"><span class="tick"></span>' + esc(t) + "</button>"; }).join("") +
+          '</div><div class="row" style="margin-top:28px"><button class="btn" id="go"' + (sel.length ? "" : " disabled") + '>Continue</button><span class="muted" id="cnt">' + (sel.length ? sel.length + " selected" : "") + "</span></div></div>";
+        root.querySelectorAll(".pick").forEach(function (b) {
+          b.onclick = function () {
+            var t = b.dataset.t, k = sel.indexOf(t); if (k > -1) sel.splice(k, 1); else sel.push(t);
+            b.setAttribute("aria-pressed", k === -1); $("#go").disabled = !sel.length; $("#cnt").textContent = sel.length ? sel.length + " selected" : "";
+          };
+        });
+        $("#go").onclick = function () {
+          sel.sort(function (a, b) { return SERVICE_TITLES.indexOf(a) - SERVICE_TITLES.indexOf(b); });
+          qs = sel.map(function (t) { return { q: SQ[t][0], a: SQ[t][1], label: t }; }).concat(GEN.map(function (g) { return { q: g[0], a: g[1], label: g[2] }; }));
+          ans = []; i = 0; ask();
+        };
+      }
       function ask() {
-        var q = Q[i];
-        root.innerHTML = '<div class="fade-page"><p class="muted">Question ' + (i + 1) + " of " + Q.length + '</p><div class="bar"><span style="width:' + (i / Q.length * 100) + '%"></span></div><h2 style="font-size:clamp(28px,4vw,40px);margin:20px 0 24px">' + q.q + '</h2><div class="opts">' +
-          q.a.map(function (o) { return '<button class="opt" data-a="' + esc(o) + '">' + esc(o) + "</button>"; }).join("") + "</div>" + (i ? '<p style="margin-top:20px"><button class="btn ghost" id="back">‹ Back</button></p>' : "") + "</div>";
-        root.querySelectorAll(".opt").forEach(function (b) { b.onclick = function () { ans[i] = b.dataset.a; i++; i < Q.length ? ask() : result(); }; });
-        if (i) $("#back").onclick = function () { i--; ask(); };
+        var x = qs[i];
+        root.innerHTML = '<div class="fade-page">' + head(i + 1, qs.length) + '<span class="pill" style="margin-top:20px">' + esc(x.label) + '</span><h2 style="font-size:clamp(26px,4vw,38px);margin:4px 0 24px">' + esc(x.q) + '</h2><div class="opts">' +
+          x.a.map(function (o) { return '<button class="opt" data-a="' + esc(o) + '">' + esc(o) + "</button>"; }).join("") + '</div><p style="margin-top:20px"><button class="btn ghost" id="back">‹ Back</button></p></div>';
+        root.querySelectorAll(".opt").forEach(function (b) { b.onclick = function () { ans[i] = b.dataset.a; i++; i < qs.length ? ask() : result(); }; });
+        $("#back").onclick = function () { if (i === 0) pick(); else { i--; ask(); } };
       }
       function result() {
-        var rec = (MAP[ans[1]] || []).slice();
-        function add(t) { if (rec.indexOf(t) === -1) rec.push(t); }
-        if (ans[2].indexOf("Large") === 0) { add("Electric fence installation"); add("Automatic gates & barriers"); }
-        if (ans[0] === "Shop or business" || ans[0] === "Office") add("Access control & time attendance");
-        if (ans[0] === "Home") add("Intercom & video door phones");
-        rec = rec.slice(0, 4);
-        var note = "Property: " + ans[0] + ". Main concern: " + ans[1] + ". Size: " + ans[2] + ". Existing system: " + ans[3] + ". Timing: " + ans[4] + ".";
-        root.innerHTML = '<div class="fade-page"><h2 style="font-size:clamp(28px,4vw,40px)">We suggest starting with</h2><div style="display:grid;gap:12px;margin:24px 0">' +
-          rec.map(function (t) { return '<a class="tile" style="padding:20px 24px" href="contact.html?service=' + encodeURIComponent(t) + "&note=" + encodeURIComponent(note) + '"><h3>' + esc(t) + '</h3><p class="muted" style="margin-top:4px">Get a quote for this ›</p></a>'; }).join("") +
-          '</div><p class="muted">A technician will confirm the right mix after seeing your property.</p><div class="row" style="margin-top:20px"><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona. " + note + " Suggested: " + rec.join(", ") + ".") + '">Send this on WhatsApp</a><a class="btn ghost" href="survey.html?services=' + encodeURIComponent(rec.join("|")) + '">Book a site survey ›</a><button class="btn ghost" id="again">Start again</button></div></div>';
-        $("#again").onclick = function () { ans = []; i = 0; ask(); };
+        var note = "Services wanted: " + sel.join(", ") + ". " + qs.map(function (x, n) { return x.label + ": " + ans[n]; }).join(". ") + ".";
+        root.innerHTML = '<div class="fade-page"><h2 style="font-size:clamp(28px,4vw,40px)">Your brief</h2><p class="muted" style="margin:8px 0 24px">Send this to us and we will come back with a quote or a site visit.</p><dl class="a-dl brief">' +
+          qs.map(function (x, n) { return "<dt>" + esc(x.label) + "</dt><dd>" + esc(ans[n]) + "</dd>"; }).join("") + '</dl><div class="row" style="margin-top:28px"><a class="btn" href="contact.html?service=' + encodeURIComponent(sel[0]) + "&note=" + encodeURIComponent(note) + '">Request a quote</a><a class="btn ghost" href="survey.html?services=' + encodeURIComponent(sel.join("|")) + '">Book a site survey ›</a></div>' +
+          '<div class="row" style="margin-top:12px"><a class="btn ghost" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona. " + note) + '">Send on WhatsApp ›</a><button class="btn ghost" id="again">Start again</button></div><p class="muted" style="margin-top:20px;font-size:14px">Installation starts after a 60% deposit of the agreed quote.</p></div>';
+        $("#again").onclick = function () { sel = []; ans = []; i = 0; pick(); };
       }
-      ask();
+      pick();
     },
     track: function () {
       var inp = $("#ref"), out = $("#track-out");

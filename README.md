@@ -9,6 +9,7 @@ No install, no build. All files sit together in one folder.
 - `og-image.jpg`: the picture shown when the link is shared on WhatsApp. If you move to your own domain, replace `https://doonacctv.vercel.app` in the `og:image` and `og:url` lines at the top of every page.
 - `admin.html` and `admin.js`: staff login to manage orders, quotes, surveys and products (see Supabase SETUP.md)
 - `saved.html`, `deals.html`, `careers.html`: shortlist, offers and careers pages
+- `delivery.html`, `payments.html`, `returns.html`, `faq.html`: help pages (check each one is accurate for Doona)
 - `config.js`: your two Supabase values (edit this after setting up Supabase)
 - photos, and `logo.svg`
 
