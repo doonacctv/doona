@@ -120,12 +120,12 @@
   }
   function fields(p) {
     p = p || {};
-    return '<div class="a-grid"><input data-f="name" placeholder="Product name" value="' + esc(p.name) + '">' + catSel(p.category) + '<input data-f="price_ugx" type="number" min="0" inputmode="numeric" placeholder="Price in UGX" value="' + esc(p.price_ugx) + '"><input data-f="old_price_ugx" type="number" min="0" inputmode="numeric" placeholder="Old price (optional, shows as an offer)" value="' + esc(p.old_price_ugx) + '"><input data-f="image_url" placeholder="Photo file or link, for example camera.jpg" value="' + esc(p.image_url) + '"><input class="full" data-f="description" placeholder="Short description" value="' + esc(p.description) + '"></div>';
+    return '<div class="a-grid"><input data-f="name" placeholder="Product name" value="' + esc(p.name) + '">' + catSel(p.category) + '<input data-f="price_ugx" type="number" min="0" inputmode="numeric" placeholder="Price in UGX" value="' + esc(p.price_ugx) + '"><input data-f="old_price_ugx" type="number" min="0" inputmode="numeric" placeholder="Old price (optional, shows as an offer)" value="' + esc(p.old_price_ugx) + '"><input data-f="image_url" placeholder="Photo link (filled in when you upload)" value="' + esc(p.image_url) + '"><input class="full" data-f="description" placeholder="Short description" value="' + esc(p.description) + '"><div class="full a-photo-row"><img class="a-thumb" alt=""' + (p.image_url ? ' src="' + esc(p.image_url) + '"' : " hidden") + '><label class="a-up">Upload photo<input type="file" accept="image/*" data-up hidden></label><span class="muted a-up-msg"></span></div></div>';
   }
   function products() {
     return rest("products?select=*&order=created_at.desc").then(function (ps) {
       $("#view").innerHTML = '<article class="a-card" id="newp"><div class="a-top"><b>Add a product</b></div>' + fields() + '<div class="a-actions"><button class="btn" data-add-new>Add product</button></div></article>' +
-        '<p class="muted" style="margin:24px 0 12px;font-size:14px">Photos: upload the image file to your GitHub repo, then type its file name here. Changes show on the shop straight away.</p>' +
+        '<p class="muted" style="margin:24px 0 12px;font-size:14px">Photos: press Upload photo on a product. You can also type a file name from your GitHub repo. Changes show on the shop straight away.</p>' +
         ps.map(function (p) {
           return '<article class="a-card" data-pid="' + esc(p.id) + '"' + ("old_price_ugx" in p ? " data-hasold=\"1\"" : "") + '><div class="a-top"><b>' + esc(p.name) + '</b><label class="a-stock"><input type="checkbox" data-f="in_stock"' + (p.in_stock ? " checked" : "") + "> In stock</label></div>" + fields(p) + '<div class="a-actions"><button class="btn" data-save>Save</button><button class="btn ghost" data-del style="color:var(--fg2)">Delete</button></div></article>';
         }).join("");
@@ -148,8 +148,42 @@
     go(slug(d.name));
   }
 
+  function shrink(file) {
+    return new Promise(function (res) {
+      try {
+        var url = URL.createObjectURL(file), img = new Image();
+        img.onload = function () {
+          var s = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+          c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+          c.toBlob(function (b) { res(b || file); }, "image/jpeg", 0.85);
+        };
+        img.onerror = function () { res(file); }; img.src = url;
+      } catch (e) { res(file); }
+    });
+  }
+  function uploadPhoto(input) {
+    var file = input.files && input.files[0]; if (!file) return;
+    var card = input.closest(".a-card"), msg = card.querySelector(".a-up-msg"), field = card.querySelector('[data-f="image_url"]'), thumb = card.querySelector(".a-thumb");
+    msg.textContent = "Uploading…";
+    shrink(file).then(function (blob) {
+      var name = Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
+      return token().then(function (t) {
+        return fetch(BASE + "/storage/v1/object/product-images/" + name, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + t, "Content-Type": blob.type || "image/jpeg" }, body: blob });
+      }).then(function (r) { if (!r.ok) throw new Error("upload"); return BASE + "/storage/v1/object/public/product-images/" + name; });
+    }).then(function (url) {
+      field.value = url; thumb.src = url; thumb.hidden = false;
+      if (card.dataset.pid) {
+        return rest("products?id=eq." + encodeURIComponent(card.dataset.pid), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: { image_url: url } }).then(function () { msg.textContent = "Photo saved."; toast("Photo saved"); });
+      }
+      msg.textContent = "Photo ready. Press Add product.";
+    }).catch(function () { msg.textContent = "Upload failed. Make sure 10_product_photo_upload.sql was run."; });
+    input.value = "";
+  }
+
   /* ---------- actions ---------- */
   function onChange(e) {
+    if (e.target.matches("[data-up]")) { uploadPhoto(e.target); return; }
     var s = e.target.closest("[data-status]"); if (!s) return;
     rest(s.dataset.status + "?id=eq." + encodeURIComponent(s.dataset.id), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: { status: s.value } })
       .then(function () { toast("Status saved"); }).catch(fail);

@@ -456,3 +456,8 @@ html.noscroll { overflow: hidden; }
 .lb-prev { left: 18px; top: 50%; transform: translateY(-50%); }
 .lb-next { right: 18px; top: 50%; transform: translateY(-50%); }
 @media (max-width: 640px) { .lb-prev, .lb-next { top: auto; bottom: 22px; transform: none; } .lb-prev { left: calc(50% - 56px); } .lb-next { right: calc(50% - 56px); } .lb img { max-height: 70vh; } }
+/* admin: product photo upload */
+.a-photo-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.a-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; background: var(--bg); }
+.a-up { cursor: pointer; border: 1px solid var(--line); border-radius: 99px; padding: 8px 18px; font-size: 14px; background: var(--bg); transition: border-color .3s; }
+.a-up:hover { border-color: var(--red); }
