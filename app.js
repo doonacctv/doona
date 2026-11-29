@@ -124,13 +124,13 @@
       '<div class="f-brand"><a href="index.html" class="f-logo"><img class="logo" src="logo.svg" alt=""><b>Doona</b></a><p>Security, power and connectivity for homes and businesses, from Gulu to Northern Uganda.</p>' + socials() + "</div>" +
       '<div><h4>Shop</h4><ul>' + fl([["shop.html", "All products"], ["deals.html", "Offers"], ["saved.html", "Shortlist"], ["track.html", "Track an order"]]) + "</ul></div>" +
       '<div><h4>Services</h4><ul>' + fl([["services.html", "All services"], ["assess.html", "Find your setup"], ["survey.html", "Book a site survey"], ["contact.html", "Request a quote"]]) + "</ul></div>" +
-      '<div><h4>Help</h4><ul>' + fl([["delivery.html", "Delivery and collection"], ["payments.html", "Payments and deposits"], ["returns.html", "Returns and warranty"], ["faq.html", "FAQ"]]) + "</ul></div>" +
+      '<div><h4>Help</h4><ul>' + fl([["delivery.html", "Delivery and collection"], ["payments.html", "Payments and deposits"], ["returns.html", "Returns and warranty"], ["help.html", "Help centre"]]) + "</ul></div>" +
       '<div><h4>Visit and contact</h4><ul><li>Pece Laroo, Queen\'s Avenue Road, Gulu City</li><li>' + SITE.hours + '</li><li><a href="' + tel(SITE.tel[0]) + '">' + SITE.tel[0] + '</a> · <a href="' + tel(SITE.tel[1]) + '">' + SITE.tel[1] + '</a></li><li><a href="https://wa.me/' + SITE.wa + '">WhatsApp ' + SITE.waShow + '</a></li><li><a href="mailto:' + SITE.email + '">' + SITE.email + "</a></li></ul></div>" +
       '</div><div class="f-bottom"><span>© ' + new Date().getFullYear() + " Doona Security &amp; Surveillance. " + SITE.emergency + '.</span><span><a href="careers.html">Careers</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></span></div></div></footer>';
     var wa = function (t) { return "https://wa.me/" + SITE.wa + "?text=" + encodeURIComponent(t); };
     var chat = document.createElement("div"); chat.className = "chat";
     chat.innerHTML = '<div class="chat-nudge" id="nudge" hidden><span id="nudge-t">Need help? Chat with us on WhatsApp</span><button id="nudge-x" aria-label="Dismiss">×</button></div>' +
-      '<div class="chat-panel" id="chat-panel" hidden><div class="chat-head"><b>Doona Security &amp; Surveillance</b><span>Typically replies within minutes</span></div><div class="chat-body"><p class="bubble">Hi 👋 How can we help you today?</p><div class="chat-opts"><a href="' + wa("Hello Doona, I would like a quote.") + '">Get a quote</a><a href="' + wa("Hello Doona, I have a question about cameras.") + '">Ask about cameras</a><a href="' + wa("Hello Doona, I would like to check on my order.") + '">Check my order</a><a href="assess.html">Find my setup</a><a href="shop.html">Shop</a></div><a class="btn wa-go" href="' + wa("Hello Doona, ") + '">Open WhatsApp</a><p class="muted" style="font-size:13px;margin-top:12px">Prefer to call? <a href="' + tel(SITE.tel[0]) + '"><u>' + SITE.tel[0] + '</u></a></p></div></div>' +
+      '<div class="chat-panel" id="chat-panel" hidden><div class="chat-head"><b>Doona Security &amp; Surveillance</b><span>Typically replies within minutes</span></div><div class="chat-body"><p class="bubble">Hi 👋 How can we help you today?</p><div class="chat-opts"><a href="' + wa("Hello Doona, I would like a quote.") + '">Get a quote</a><a href="' + wa("Hello Doona, I have a question about cameras.") + '">Ask about cameras</a><a href="' + wa("Hello Doona, I would like to check on my order.") + '">Check my order</a><a href="assess.html">Find my setup</a><a href="shop.html">Shop</a><a href="help.html">Help centre</a></div><a class="btn wa-go" href="' + wa("Hello Doona, ") + '">Open WhatsApp</a><p class="muted" style="font-size:13px;margin-top:12px">Prefer to call? <a href="' + tel(SITE.tel[0]) + '"><u>' + SITE.tel[0] + '</u></a></p></div></div>' +
       '<button class="chat-btn" id="chat-btn" aria-label="Chat with us on WhatsApp" aria-expanded="false"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.7 7L4 20l1.1-4.5A8 8 0 1 1 21 12z"/><path d="M9 8.5c0 3 3.5 6.5 6.5 6.5l1.3-1.6-2.2-1.3-.9.9c-.9-.4-1.9-1.4-2.3-2.3l.9-.9L11 7.2z"/></svg></button>';
     document.body.appendChild(chat);
     function togglePanel(open) { var p = $("#chat-panel"); p.hidden = open === undefined ? !p.hidden : !open; $("#chat-btn").setAttribute("aria-expanded", !p.hidden); $("#nudge").hidden = true; }
@@ -254,7 +254,7 @@
         '<select name="delivery_method" aria-label="Delivery"><option value="delivery">Deliver in Gulu</option><option value="collect">Collect in store, Pece Laroo</option></select><input name="address" placeholder="Delivery address in Gulu or town" required>' +
         '<select name="payment_method" aria-label="Payment method"><option value="mtn_momo">Pay with MTN Mobile Money</option><option value="airtel_money">Pay with Airtel Money</option><option value="pay_on_delivery">Pay on collection / delivery</option><option value="bank_transfer">Bank transfer</option></select>' +
         '<label class="check"><input type="checkbox" name="install"><span>Include an installation quote. Installation starts after a 60% deposit.</span></label>' +
-        '<textarea name="notes" placeholder="Notes (optional)" rows="3"></textarea><input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="note err" role="alert" hidden></div><button class="btn go">Place order</button><a class="btn ghost wa" href="#">Order via WhatsApp instead ›</a><p class="muted" style="font-size:13px"><a href="delivery.html"><u>Delivery</u></a> · <a href="payments.html"><u>Payments</u></a> · <a href="returns.html"><u>Returns and warranty</u></a></p></form></div>';
+        '<textarea name="notes" placeholder="Notes (optional)" rows="3"></textarea><input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="note err" role="alert" hidden></div><button class="btn go">Place order</button><a class="btn ghost wa" href="#">Order via WhatsApp instead ›</a><p class="muted" style="font-size:13px"><a href="delivery.html"><u>Delivery</u></a> · <a href="payments.html"><u>Payments</u></a> · <a href="returns.html"><u>Returns and warranty</u></a> · <a href="help.html"><u>Help</u></a></p></form></div>';
       q(".wa").href = "https://wa.me/" + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, I would like to order: " + l.map(function (i) { return i.qty + " x " + i.name; }).join(", ") + ". Total " + ugx(Cart.total()) + ".");
       root.querySelectorAll("[data-q]").forEach(function (b) { b.onclick = function () { var it = Cart.get().filter(function (x) { return x.id === b.dataset.q; })[0]; Cart.setQty(b.dataset.q, it.qty + Number(b.dataset.d)); draw(); }; });
       var sel = q('[name="delivery_method"]'), addr = q('[name="address"]');
@@ -545,6 +545,19 @@
         }).then(function () { done(failed); })
           .catch(function () { err.hidden = false; go.disabled = false; go.textContent = "Send site brief"; });
       };
+    },
+    "help-centre": function () {
+      var q = $("#help-q"), items = Array.prototype.slice.call(document.querySelectorAll(".faq[data-topic]")), chips = document.querySelectorAll("[data-topic-btn]"), count = $("#help-count"), none = $("#help-empty"), topic = "All";
+      $("#help-status").innerHTML = statusHtml();
+      function run() {
+        var words = q.value.toLowerCase().split(/\s+/).filter(Boolean), n = 0;
+        items.forEach(function (d) { var t = d.textContent.toLowerCase(), ok = (topic === "All" || d.dataset.topic === topic) && words.every(function (w) { return t.indexOf(w) > -1; }); d.hidden = !ok; if (ok) n++; });
+        if (words.length) items.forEach(function (d) { if (!d.hidden) d.open = n <= 3; });
+        count.textContent = n + (n === 1 ? " answer" : " answers"); none.hidden = n > 0;
+      }
+      q.oninput = run;
+      chips.forEach(function (c) { c.onclick = function () { topic = c.dataset.topicBtn; chips.forEach(function (x) { x.setAttribute("aria-pressed", x === c); }); run(); }; });
+      run();
     },
     saved: function () {
       var root = $("#saved-root");
