@@ -13,6 +13,7 @@
   try { sess = JSON.parse(localStorage.getItem("doona-admin") || "null"); } catch (e) {}
 
   function store(s) { sess = s; try { if (s) localStorage.setItem("doona-admin", JSON.stringify(s)); else localStorage.removeItem("doona-admin"); } catch (e) {} }
+  function freshShop() { try { localStorage.removeItem("doona-products-v1"); } catch (e) {} }
   function toast(t) { var n = document.createElement("div"); n.className = "toast"; n.textContent = t; document.body.appendChild(n); setTimeout(function () { n.remove(); }, 2400); }
   function digits(p) { var d = String(p || "").replace(/\D/g, ""); return d.charAt(0) === "0" ? "256" + d.slice(1) : d; }
   function contactLinks(phone) { return '<a href="tel:' + esc(phone) + '">' + esc(phone) + '</a> · <a href="https://wa.me/' + digits(phone) + '" target="_blank" rel="noopener">WhatsApp</a>'; }
@@ -149,7 +150,7 @@
     var d = read(card); if (!d.name || isNaN(d.price_ugx)) { toast("Add a name and a price"); return; }
     function go(s, retry) {
       rest("products", { method: "POST", headers: { Prefer: "return=minimal" }, body: Object.assign({ slug: s }, d) })
-        .then(function () { toast("Product added"); load(); })
+        .then(function () { freshShop(); toast("Product added"); load(); })
         .catch(function (e) { if (!retry && (e.status === 409 || /duplicate|23505/.test(e.message))) go(s + "-" + Math.random().toString(36).slice(2, 6), true); else fail(e); });
     }
     go(slug(d.name));
@@ -160,10 +161,10 @@
       try {
         var url = URL.createObjectURL(file), img = new Image();
         img.onload = function () {
-          var s = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+          var s = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement("canvas");
           c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
           c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-          c.toBlob(function (b) { res(b || file); }, "image/jpeg", 0.85);
+          c.toBlob(function (b) { res(b || file); }, "image/jpeg", 0.82);
         };
         img.onerror = function () { res(file); }; img.src = url;
       } catch (e) { res(file); }
@@ -181,7 +182,7 @@
     }).then(function (url) {
       field.value = url; thumb.src = url; thumb.hidden = false;
       if (card.dataset.pid) {
-        return rest("products?id=eq." + encodeURIComponent(card.dataset.pid), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: { image_url: url } }).then(function () { msg.textContent = "Photo saved."; toast("Photo saved"); });
+        return rest("products?id=eq." + encodeURIComponent(card.dataset.pid), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: { image_url: url } }).then(function () { freshShop(); msg.textContent = "Photo saved."; toast("Photo saved"); });
       }
       msg.textContent = "Photo ready. Press Add product.";
     }).catch(function () { msg.textContent = "Upload failed. Make sure 10_product_photo_upload.sql was run."; });
@@ -200,12 +201,12 @@
     if (e.target.closest("[data-add-new]")) { addProduct($("#newp")); return; }
     if (e.target.closest("[data-save]") && card) {
       var d = read(card); if (!d.name || isNaN(d.price_ugx)) { toast("Name and price are needed"); return; }
-      rest("products?id=eq." + encodeURIComponent(card.dataset.pid), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: d }).then(function () { toast("Saved"); card.querySelector(".a-top b").textContent = d.name; }).catch(fail);
+      rest("products?id=eq." + encodeURIComponent(card.dataset.pid), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: d }).then(function () { freshShop(); toast("Saved"); card.querySelector(".a-top b").textContent = d.name; }).catch(fail);
     }
     if (e.target.closest("[data-del]") && card) {
       if (!confirm("Delete this product?")) return;
       rest("products?id=eq." + encodeURIComponent(card.dataset.pid), { method: "DELETE", headers: { Prefer: "return=minimal" } })
-        .then(function () { toast("Deleted"); card.remove(); })
+        .then(function () { freshShop(); toast("Deleted"); card.remove(); })
         .catch(function (err) { if (err.status === 409 || /foreign key|23503/.test(err.message)) toast("It is in past orders. Untick In stock instead."); else fail(err); });
     }
   }

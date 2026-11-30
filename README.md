@@ -11,6 +11,7 @@ No install, no build. All files sit together in one folder.
 - `saved.html`, `deals.html`, `careers.html`: shortlist, offers and careers pages
 - `delivery.html`, `payments.html`, `returns.html`: help pages; `help.html` is the Help centre (faq.html forwards to it) (check each one is accurate for Doona)
 - `reset.html`: where the "Forgot your password?" email link lands
+- `prefetch.js`: starts loading products as soon as a page opens, so the shop appears faster
 - `config.js`: your two Supabase values (edit this after setting up Supabase)
 - photos, and `logo.svg`
 

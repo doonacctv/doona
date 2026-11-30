@@ -57,11 +57,23 @@
       return fetch(CFG.SUPABASE_URL + "/rest/v1/" + path, { method: opts.method || "GET", headers: authHeaders(opts.headers, tok), body: opts.body ? JSON.stringify(opts.body) : undefined });
     }).then(function (r) { return r.text().then(function (t) { if (!r.ok) throw new Error(t); return t ? JSON.parse(t) : null; }); });
   }
-  var cache;
-  function getProducts() {
-    if (cache) return Promise.resolve(cache);
+  var cache, PKEY = "doona-products-v1";
+  function fromNet() {
+    var p = window.__P; window.__P = null;
+    return (p || (LIVE ? api("products?select=*&order=created_at").catch(function () { return null; }) : Promise.resolve(null)))
+      .then(function (d) { if (d && d.length) { try { localStorage.setItem(PKEY, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} return d; } return null; });
+  }
+  // Shows the saved copy instantly, then quietly refreshes it. onFresh runs only if the shelf really changed.
+  function getProducts(onFresh) {
     if (!LIVE) return Promise.resolve((cache = DEMO));
-    return api("products?select=*&order=created_at").then(function (d) { return (cache = d && d.length ? d : DEMO); }).catch(function () { return (cache = DEMO); });
+    if (cache) return Promise.resolve(cache);
+    var c = null; try { c = JSON.parse(localStorage.getItem(PKEY) || "null"); } catch (e) {}
+    if (c && c.d && c.d.length) {
+      cache = c.d;
+      if (Date.now() - c.t >= 60000) fromNet().then(function (d) { if (d && JSON.stringify(d) !== JSON.stringify(cache)) { cache = d; if (onFresh) onFresh(d); } });
+      return Promise.resolve(cache);
+    }
+    return fromNet().then(function (d) { return (cache = d || DEMO); });
   }
 
   /* ---------- theme ---------- */
@@ -208,9 +220,9 @@
     var on = Saved.has(p.id);
     return '<button class="p-heart' + (inline ? " inline" : "") + '" data-save="' + esc(p.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? "Remove from shortlist" : "Add to shortlist") + '">' + HEART + (inline ? "<span>Shortlist</span>" : "") + "</button>";
   }
-  function card(p) {
+  function card(p, i) {
     var link = "product.html?slug=" + encodeURIComponent(p.slug);
-    return '<article class="p reveal"><div class="p-media"><a class="p-img" href="' + link + '" aria-label="' + esc(p.name) + '">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" loading="lazy">' : '<img class="ph" src="logo.svg" alt="">') + "</a>" +
+    return '<article class="p"><div class="p-media"><a class="p-img" href="' + link + '" aria-label="' + esc(p.name) + '">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" loading="' + (i < 10 ? "eager" : "lazy") + '" decoding="async"' + (i < 5 ? ' fetchpriority="high"' : "") + '>' : '<img class="ph" src="logo.svg" alt="">') + "</a>" +
       (offer(p) ? '<span class="p-tag">−' + offer(p) + "%</span>" : "") + heart(p) +
       '<button class="p-add" data-add="' + esc(p.id) + '"' + (p.in_stock ? "" : " disabled") + ">" + (p.in_stock ? "Add to basket" : "Out of stock") + "</button></div>" +
       '<div class="p-info"><div><a class="p-name" href="' + link + '">' + esc(p.name) + '</a><div class="p-cat">' + esc(p.category) + '</div></div><span class="p-price">' + priceHtml(p) + "</span></div></article>";
@@ -414,17 +426,17 @@
       reveal();
     },
     shop: function () {
-      var root = $("#shop-root");
-      getProducts().then(function (all) {
-        var names = CATEGORIES.map(function (c) { return c[0]; }); all.forEach(function (p) { if (names.indexOf(p.category) === -1) names.push(p.category); }); var cats = ["All"].concat(names);
-        function draw(cat) {
-          root.innerHTML = '<div class="chips" role="group" aria-label="Filter by category">' + cats.map(function (c) { return '<button class="chip" aria-pressed="' + (c === cat) + '" data-cat="' + esc(c) + '">' + catIcon(c, 16) + esc(c) + "</button>"; }).join("") +
-            '</div>' + (function () { var list = all.filter(function (p) { return cat === "All" || p.category === cat; }); return list.length ? '<div class="shop-grid">' + list.map(card).join("") + "</div>" : '<div class="empty"><p class="lede" style="margin:0 auto 20px">Nothing in ' + esc(cat) + ' yet.</p><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, do you have " + cat + " products?") + '">Ask us on WhatsApp</a></div>'; })();
-          root.querySelectorAll("[data-cat]").forEach(function (b) { b.onclick = function () { draw(b.dataset.cat); }; });
-          reveal();
-        }
-        var want = new URLSearchParams(location.search).get("cat"); draw(cats.indexOf(want) > -1 ? want : "All");
-      });
+      var root = $("#shop-root"), cat = new URLSearchParams(location.search).get("cat") || "All", all = [], cats = [];
+      function draw() {
+        root.innerHTML = '<div class="chips" role="group" aria-label="Filter by category">' + cats.map(function (c) { return '<button class="chip" aria-pressed="' + (c === cat) + '" data-cat="' + esc(c) + '">' + catIcon(c, 16) + esc(c) + "</button>"; }).join("") +
+          '</div>' + (function () { var list = all.filter(function (p) { return cat === "All" || p.category === cat; }); return list.length ? '<div class="shop-grid">' + list.map(card).join("") + "</div>" : '<div class="empty"><p class="lede" style="margin:0 auto 20px">Nothing in ' + esc(cat) + ' yet.</p><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, do you have " + cat + " products?") + '">Ask us on WhatsApp</a></div>'; })();
+        root.querySelectorAll("[data-cat]").forEach(function (b) { b.onclick = function () { cat = b.dataset.cat; draw(); }; });
+      }
+      function render(data) {
+        all = data; var names = CATEGORIES.map(function (c) { return c[0]; }); all.forEach(function (p) { if (names.indexOf(p.category) === -1) names.push(p.category); });
+        cats = ["All"].concat(names); if (cats.indexOf(cat) === -1) cat = "All"; draw();
+      }
+      getProducts(render).then(render);
     },
     product: function () {
       var root = $("#product-root"), slug = new URLSearchParams(location.search).get("slug");
@@ -582,23 +594,25 @@
     },
     saved: function () {
       var root = $("#saved-root");
-      getProducts().then(function (all) {
+      var paint = function (all) {
         var ids = Saved.get(), list = all.filter(function (p) { return ids.indexOf(String(p.id)) > -1; });
         if (!list.length) { root.innerHTML = '<div class="empty"><p class="lede" style="margin:0 auto 20px">Your shortlist is empty. Tap the heart on any product to keep it here.</p><a class="btn" href="shop.html">Browse the shop</a></div>'; return; }
         var text = "Hello Doona, please give me a kit price for these, installation included: " + list.map(function (p) { return p.name; }).join(", ") + ".";
         root.innerHTML = '<div class="shop-grid" style="padding-bottom:32px">' + list.map(card).join("") + '</div><div class="row" style="padding-bottom:96px"><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent(text) + '">Ask for a kit price on WhatsApp</a><a class="btn ghost" href="survey.html">Book a site survey ›</a></div>';
         reveal();
-      });
+      };
+      getProducts(paint).then(paint);
     },
     deals: function () {
       var root = $("#deals-root");
-      getProducts().then(function (all) {
+      var paint = function (all) {
         var list = all.filter(function (p) { return offer(p) > 0 && p.in_stock; });
         var ask = '<a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, do you have any offers or kit packages right now?") + '">Ask about kit prices</a>';
         root.innerHTML = list.length ? '<div class="shop-grid" style="padding-bottom:32px">' + list.map(card).join("") + '</div><div class="row" style="padding-bottom:96px">' + ask + '<span class="muted">Buying several items? We price full kits including installation.</span></div>'
           : '<div class="empty"><p class="lede" style="margin:0 auto 20px">No offers on the shelf right now.</p>' + ask + "</div>";
         reveal();
-      });
+      };
+      getProducts(paint).then(paint);
     },
     careers: function () {
       var f = $("#apply");

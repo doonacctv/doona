@@ -477,3 +477,19 @@ html.noscroll { overflow: hidden; }
 .p-info { flex-direction: column; gap: 6px; }
 .p-price { white-space: normal; }
 .p-img img.ph { object-fit: contain; padding: 28%; opacity: .22; }
+/* ---- speed: quicker product fade, skeleton while loading, no header jump ---- */
+@keyframes pin { from { opacity: 0; } }
+.shop-grid .p { animation: pin .2s ease-out both; }
+.shop-grid.sk .p { animation: none; }
+.sk .p-img, .sk .bar1, .sk .bar2 { background: linear-gradient(90deg, var(--bg2) 25%, var(--line) 50%, var(--bg2) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+.sk .p-img { aspect-ratio: 1 / 1; display: block; }
+.sk .bar1, .sk .bar2 { display: block; height: 14px; border-radius: 6px; }
+.sk .bar1 { width: 70%; } .sk .bar2 { width: 40%; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+#site-header:empty::before { content: ""; display: block; height: 85px; }
+/* shop: six per row */
+.shop-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 40px 16px; }
+@media (max-width: 1100px) { .shop-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 820px) { .shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; } }
+@media (max-width: 380px) { .shop-grid { grid-template-columns: 1fr; } }
