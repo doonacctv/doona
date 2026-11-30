@@ -10,6 +10,7 @@ No install, no build. All files sit together in one folder.
 - `admin.html` and `admin.js`: staff login to manage orders, quotes, surveys and products (see Supabase SETUP.md)
 - `saved.html`, `deals.html`, `careers.html`: shortlist, offers and careers pages
 - `delivery.html`, `payments.html`, `returns.html`: help pages; `help.html` is the Help centre (faq.html forwards to it) (check each one is accurate for Doona)
+- `reset.html`: where the "Forgot your password?" email link lands
 - `config.js`: your two Supabase values (edit this after setting up Supabase)
 - photos, and `logo.svg`
 

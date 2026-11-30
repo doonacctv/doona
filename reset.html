@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reset password | Doona</title>
+<meta name="description" content="Choose a new password for your Doona account.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Doona Security &amp; Surveillance">
+<meta property="og:title" content="Reset password | Doona">
+<meta property="og:description" content="Choose a new password for your Doona account.">
+<meta property="og:image" content="https://doonacctv.vercel.app/og-image.jpg">
+<meta property="og:url" content="https://doonacctv.vercel.app/reset.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.svg">
+<script>try{var t=localStorage.getItem("doona-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="reset">
+<div id="site-header"></div>
+<main>
+<div class="wrap section fade-page" style="max-width:480px;padding-top:72px">
+  <h1 style="font-size:clamp(32px,5vw,44px)">New password</h1>
+  <p class="lede" style="margin:16px 0 28px;font-size:19px">Choose a new password for your account.</p>
+  <div id="reset-box">
+    <form class="form" id="reset-form" style="max-width:none" hidden>
+      <input name="password" type="password" minlength="6" placeholder="New password (6 or more characters)" required autocomplete="new-password">
+      <input name="again" type="password" minlength="6" placeholder="Type it again" required autocomplete="new-password">
+      <div class="note" role="alert" hidden></div>
+      <button class="btn">Save new password</button>
+    </form>
+  </div>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

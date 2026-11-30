@@ -41,8 +41,15 @@
 
   /* ---------- sign in ---------- */
   function login(msg) {
-    root.innerHTML = '<div class="wrap fade-page" style="max-width:420px;padding:96px 22px"><img class="logo" src="logo.svg" alt="" style="height:48px;width:48px"><h1 style="font-size:36px;margin:20px 0 24px">Staff sign in</h1><form class="form" id="lf" style="max-width:none"><input name="email" type="email" placeholder="Email" required autocomplete="username"><input name="password" type="password" placeholder="Password" required autocomplete="current-password"><div class="note" id="le" role="alert" hidden></div><button class="btn" id="lb">Sign in</button></form></div>';
+    root.innerHTML = '<div class="wrap fade-page" style="max-width:420px;padding:96px 22px"><img class="logo" src="logo.svg" alt="" style="height:48px;width:48px"><h1 style="font-size:36px;margin:20px 0 24px">Staff sign in</h1><form class="form" id="lf" style="max-width:none"><input name="email" type="email" placeholder="Email" required autocomplete="username"><input name="password" type="password" placeholder="Password" required autocomplete="current-password"><div class="note" id="le" role="alert" hidden></div><button class="btn" id="lb">Sign in</button><button type="button" class="btn ghost" id="lf-forgot" style="justify-self:start;padding-left:0">Forgot your password?</button></form></div>';
     var le = $("#le"); if (msg) { le.textContent = msg; le.hidden = false; }
+    $("#lf-forgot").onclick = function () {
+      var em = $("#lf [name=email]").value.trim();
+      if (!em) { le.className = "note"; le.textContent = "Type your email above first."; le.hidden = false; return; }
+      fetch(BASE + "/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + "/reset.html"), { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ email: em }) })
+        .then(function () { le.className = "note ok"; le.textContent = "If that email has an account, a reset link is on its way."; le.hidden = false; })
+        .catch(function () { le.className = "note"; le.textContent = "Could not send the email. Try again."; le.hidden = false; });
+    };
     $("#lf").onsubmit = function (e) {
       e.preventDefault(); var f = Object.fromEntries(new FormData(e.target)), b = $("#lb"); le.hidden = true; b.disabled = true; b.textContent = "Signing in…";
       authCall("token?grant_type=password", { email: f.email.trim(), password: f.password })

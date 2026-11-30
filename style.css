@@ -469,3 +469,11 @@ html.noscroll { overflow: hidden; }
 .guide h3 { font-size: 18px; }
 .guide ol { margin: 12px 0 0 18px; color: var(--fg2); font-size: 15px; display: grid; gap: 6px; }
 @media (max-width: 640px) { .guides { grid-template-columns: 1fr; } }
+
+/* ---- QA fixes: consistent widths, section rhythm, shop price layout ---- */
+.wide { max-width: 1240px; }
+.section:not(.alt) .tile { background: var(--bg2); }
+.section:not(.alt) .areas span, .section:not(.alt) .help { background: var(--bg2); }
+.p-info { flex-direction: column; gap: 6px; }
+.p-price { white-space: normal; }
+.p-img img.ph { object-fit: contain; padding: 28%; opacity: .22; }

@@ -120,7 +120,7 @@
       '<button class="icon-btn" id="acct-btn" aria-label="Your account"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="dot" id="acct-dot" hidden></span></button><a href="saved.html" class="icon-btn" aria-label="Shortlist">' + HEART + '<span class="badge" id="saved-badge" hidden></span></a><a href="cart.html" id="cart-link" class="icon-btn" aria-label="Basket"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="badge" id="badge" hidden></span></a>' +
       '<button class="icon-btn menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button></div></div></header>';
     var fl = function (list) { return list.map(function (l) { return '<li><a href="' + l[0] + '">' + l[1] + "</a></li>"; }).join(""); };
-    $("#site-footer").innerHTML = '<footer class="footer"><div class="wrap"><div class="cols">' +
+    $("#site-footer").innerHTML = '<footer class="footer"><div class="wrap wide"><div class="cols">' +
       '<div class="f-brand"><a href="index.html" class="f-logo"><img class="logo" src="logo.svg" alt=""><b>Doona</b></a><p>Security, power and connectivity for homes and businesses, from Gulu to Northern Uganda.</p>' + socials() + "</div>" +
       '<div><h4>Shop</h4><ul>' + fl([["shop.html", "All products"], ["deals.html", "Offers"], ["saved.html", "Shortlist"], ["track.html", "Track an order"]]) + "</ul></div>" +
       '<div><h4>Services</h4><ul>' + fl([["services.html", "All services"], ["assess.html", "Find your setup"], ["survey.html", "Book a site survey"], ["contact.html", "Request a quote"]]) + "</ul></div>" +
@@ -210,7 +210,7 @@
   }
   function card(p) {
     var link = "product.html?slug=" + encodeURIComponent(p.slug);
-    return '<article class="p reveal"><div class="p-media"><a class="p-img" href="' + link + '" aria-label="' + esc(p.name) + '">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" loading="lazy">' : "") + "</a>" +
+    return '<article class="p reveal"><div class="p-media"><a class="p-img" href="' + link + '" aria-label="' + esc(p.name) + '">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" loading="lazy">' : '<img class="ph" src="logo.svg" alt="">') + "</a>" +
       (offer(p) ? '<span class="p-tag">−' + offer(p) + "%</span>" : "") + heart(p) +
       '<button class="p-add" data-add="' + esc(p.id) + '"' + (p.in_stock ? "" : " disabled") + ">" + (p.in_stock ? "Add to basket" : "Out of stock") + "</button></div>" +
       '<div class="p-info"><div><a class="p-name" href="' + link + '">' + esc(p.name) + '</a><div class="p-cat">' + esc(p.category) + '</div></div><span class="p-price">' + priceHtml(p) + "</span></div></article>";
@@ -301,7 +301,7 @@
       return;
     }
     root.innerHTML = '<p class="muted" style="margin-bottom:16px">Track your orders and check out faster. You can still order without an account.</p><div class="chips"><button class="chip" data-tab="in" aria-pressed="true">Sign in</button><button class="chip" data-tab="up" aria-pressed="false">Create account</button></div>' +
-      '<form class="form f-in" style="max-width:none"><input name="email" type="email" placeholder="Email" required autocomplete="username"><input name="password" type="password" placeholder="Password" required autocomplete="current-password"><div class="note" role="alert" hidden></div><button class="btn">Sign in</button></form>' +
+      '<form class="form f-in" style="max-width:none"><input name="email" type="email" placeholder="Email" required autocomplete="username"><input name="password" type="password" placeholder="Password" required autocomplete="current-password"><div class="note" role="alert" hidden></div><button class="btn">Sign in</button><button type="button" class="btn ghost f-forgot" style="justify-self:start;padding-left:0">Forgot your password?</button></form>' +
       '<form class="form f-up" style="max-width:none" hidden><input name="name" placeholder="Full name" required autocomplete="name"><input name="phone" placeholder="Phone number" required autocomplete="tel" inputmode="tel"><input name="email" type="email" placeholder="Email" required autocomplete="email"><input name="password" type="password" minlength="6" placeholder="Password (6 or more characters)" required autocomplete="new-password"><div class="note" role="alert" hidden></div><button class="btn">Create account</button></form>';
     root.querySelectorAll("[data-tab]").forEach(function (b) { b.onclick = function () { var up = b.dataset.tab === "up"; root.querySelectorAll("[data-tab]").forEach(function (c) { c.setAttribute("aria-pressed", c === b); }); q(".f-in").hidden = up; q(".f-up").hidden = !up; }; });
     function handle(form, call) {
@@ -313,6 +313,13 @@
         }).catch(function (er) { n.className = "note"; n.textContent = er.message; n.hidden = false; b.disabled = false; });
       };
     }
+    q(".f-forgot").onclick = function () {
+      var form = q(".f-in"), em = form.querySelector('[name="email"]'), n = form.querySelector(".note");
+      if (!em.value.trim()) { n.className = "note"; n.textContent = "Type your email above first, then press Forgot your password."; n.hidden = false; em.focus(); return; }
+      uCall("recover?redirect_to=" + encodeURIComponent(location.origin + "/reset.html"), { email: em.value.trim() })
+        .then(function () { n.className = "note ok"; n.textContent = "If that email has an account, a reset link is on its way. Check your inbox and spam folder."; n.hidden = false; })
+        .catch(function (er) { n.className = "note"; n.textContent = er.message; n.hidden = false; });
+    };
     handle(q(".f-in"), function (f) { return uCall("token?grant_type=password", { email: f.email.trim(), password: f.password }); });
     handle(q(".f-up"), function (f) { return uCall("signup", { email: f.email.trim(), password: f.password, data: { name: f.name, phone: f.phone } }); });
   }
@@ -559,6 +566,20 @@
       chips.forEach(function (c) { c.onclick = function () { topic = c.dataset.topicBtn; chips.forEach(function (x) { x.setAttribute("aria-pressed", x === c); }); run(); }; });
       run();
     },
+    reset: function () {
+      var box = $("#reset-box"), h = new URLSearchParams(location.hash.replace(/^#/, "")), tok = h.get("access_token"), type = h.get("type");
+      if (!tok || type !== "recovery") { box.innerHTML = '<div class="note">' + esc(h.get("error_description") ? h.get("error_description").replace(/\+/g, " ") : "This reset link is not valid, or it has expired.") + '</div><p style="margin-top:20px"><a class="btn" href="index.html">Back to the site</a></p><p class="muted" style="margin-top:12px;font-size:14px">Open the account menu, choose Sign in, then Forgot your password, to get a new link.</p>'; return; }
+      var f = $("#reset-form"); f.hidden = false;
+      f.onsubmit = function (e) {
+        e.preventDefault(); var d = Object.fromEntries(new FormData(f)), n = f.querySelector(".note"), b = f.querySelector(".btn"); n.hidden = true;
+        if (d.password !== d.again) { n.className = "note"; n.textContent = "The two passwords do not match."; n.hidden = false; return; }
+        b.disabled = true; b.textContent = "Saving…";
+        fetch(CFG.SUPABASE_URL + "/auth/v1/user", { method: "PUT", headers: { apikey: CFG.SUPABASE_ANON_KEY, Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ password: d.password }) })
+          .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.msg || j.message || "Could not save the new password"); return j; }); })
+          .then(function () { history.replaceState(null, "", location.pathname); f.outerHTML = '<div class="note ok">Your password has been changed.</div><p style="margin-top:20px" class="row"><a class="btn" href="index.html">Go to the site</a><a class="btn ghost" href="admin.html">Staff sign in ›</a></p>'; })
+          .catch(function (er) { n.className = "note"; n.textContent = er.message; n.hidden = false; b.disabled = false; b.textContent = "Save new password"; });
+      };
+    },
     saved: function () {
       var root = $("#saved-root");
       getProducts().then(function (all) {
@@ -611,7 +632,16 @@
     }
   };
 
+  /* give every unlabelled field an accessible name (placeholders alone are not read reliably) */
+  function labelise(root) {
+    (root || document).querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([aria-label]), textarea:not([aria-label]), select:not([aria-label])").forEach(function (el) {
+      if (el.id && document.querySelector('label[for="' + el.id + '"]')) return; if (el.closest("label")) return;
+      var t = el.getAttribute("placeholder") || el.getAttribute("name"); if (t) el.setAttribute("aria-label", t);
+    });
+  }
+  if ("MutationObserver" in window) new MutationObserver(function () { labelise(); }).observe(document.body, { childList: true, subtree: true });
   chrome();
+  labelise();
   var run = pages[document.body.dataset.page]; if (run) run();
   reveal();
 })();
