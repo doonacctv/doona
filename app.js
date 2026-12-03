@@ -225,7 +225,7 @@
     return '<article class="p"><div class="p-media"><a class="p-img" href="' + link + '" aria-label="' + esc(p.name) + '">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" loading="' + (i < 10 ? "eager" : "lazy") + '" decoding="async"' + (i < 5 ? ' fetchpriority="high"' : "") + '>' : '<img class="ph" src="logo.svg" alt="">') + "</a>" +
       (offer(p) ? '<span class="p-tag">−' + offer(p) + "%</span>" : "") + heart(p) +
       '<button class="p-add" data-add="' + esc(p.id) + '"' + (p.in_stock ? "" : " disabled") + ">" + (p.in_stock ? "Add to basket" : "Out of stock") + "</button></div>" +
-      '<div class="p-info"><div><a class="p-name" href="' + link + '">' + esc(p.name) + '</a><div class="p-cat">' + esc(p.category) + '</div></div><span class="p-price">' + priceHtml(p) + "</span></div></article>";
+      '<div class="p-info"><div><a class="p-name" href="' + link + '" title="' + esc(p.name) + '">' + esc(p.name) + '</a><div class="p-cat">' + esc(p.category) + '</div></div><span class="p-price">' + priceHtml(p) + "</span></div></article>";
   }
 
   /* ---------- slide-in panels (basket + account) ---------- */
@@ -428,7 +428,7 @@
     shop: function () {
       var root = $("#shop-root"), cat = new URLSearchParams(location.search).get("cat") || "All", all = [], cats = [];
       function draw() {
-        root.innerHTML = '<div class="chips" role="group" aria-label="Filter by category">' + cats.map(function (c) { return '<button class="chip" aria-pressed="' + (c === cat) + '" data-cat="' + esc(c) + '">' + catIcon(c, 16) + esc(c) + "</button>"; }).join("") +
+        root.innerHTML = '<div class="chips chips-scroll" role="group" aria-label="Filter by category">' + cats.map(function (c) { return '<button class="chip" aria-pressed="' + (c === cat) + '" data-cat="' + esc(c) + '">' + catIcon(c, 16) + esc(c) + "</button>"; }).join("") +
           '</div>' + (function () { var list = all.filter(function (p) { return cat === "All" || p.category === cat; }); return list.length ? '<div class="shop-grid">' + list.map(card).join("") + "</div>" : '<div class="empty"><p class="lede" style="margin:0 auto 20px">Nothing in ' + esc(cat) + ' yet.</p><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, do you have " + cat + " products?") + '">Ask us on WhatsApp</a></div>'; })();
         root.querySelectorAll("[data-cat]").forEach(function (b) { b.onclick = function () { cat = b.dataset.cat; draw(); }; });
       }
