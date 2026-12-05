@@ -513,3 +513,13 @@ html.noscroll { overflow: hidden; }
 .chips-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 22px 0 28px; padding-bottom: 4px; }
 .chips-scroll::-webkit-scrollbar { display: none; }
 .chips-scroll .chip { flex: none; white-space: nowrap; }
+/* admin: product search bar stays in view while scrolling */
+.a-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; position: sticky; top: 49px; z-index: 5; background: var(--bg); padding: 12px 0; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.a-tools #p-q { flex: 1 1 280px; font: inherit; font-size: 16px; color: var(--fg); background: var(--bg2); border: 1px solid transparent; border-radius: 12px; padding: 11px 16px; transition: border-color .3s, box-shadow .3s; }
+.a-tools #p-q:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 4px rgba(234,10,38,.15); }
+.a-tools select { font: inherit; font-size: 15px; color: var(--fg); background: var(--bg2); border: 1px solid transparent; border-radius: 12px; padding: 10px 12px; }
+.a-tools .muted { font-size: 14px; white-space: nowrap; }
+details.a-card > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.a-card > summary::-webkit-details-marker { display: none; }
+details.a-card > summary::after { content: "+"; font-size: 22px; color: var(--red); transition: transform .3s var(--ease); }
+details.a-card[open] > summary::after { transform: rotate(45deg); }

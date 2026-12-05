@@ -130,15 +130,37 @@
     p = p || {};
     return '<div class="a-grid"><input data-f="name" placeholder="Product name" value="' + esc(p.name) + '">' + catSel(p.category) + '<input data-f="price_ugx" type="number" min="0" inputmode="numeric" placeholder="Price in UGX" value="' + esc(p.price_ugx) + '"><input data-f="old_price_ugx" type="number" min="0" inputmode="numeric" placeholder="Old price (optional, shows as an offer)" value="' + esc(p.old_price_ugx) + '"><input data-f="image_url" placeholder="Photo link (filled in when you upload)" value="' + esc(p.image_url) + '"><input class="full" data-f="description" placeholder="Short description" value="' + esc(p.description) + '"><div class="full a-photo-row"><img class="a-thumb" alt=""' + (p.image_url ? ' src="' + esc(p.image_url) + '"' : " hidden") + '><label class="a-up">Upload photo<input type="file" accept="image/*" data-up hidden></label><span class="muted a-up-msg"></span></div></div>';
   }
+  var filterFn = null;
   function products() {
     return rest("products?select=*&order=created_at.desc").then(function (ps) {
-      $("#view").innerHTML = '<article class="a-card" id="newp"><div class="a-top"><b>Add a product</b></div>' + fields() + '<div class="a-actions"><button class="btn" data-add-new>Add product</button></div></article>' +
-        '<p class="muted" style="margin:24px 0 12px;font-size:14px">Photos: press Upload photo on a product. You can also type a file name from your GitHub repo. Changes show on the shop straight away.</p>' +
-        ps.map(function (p) {
+      var cats = CATS.slice(); ps.forEach(function (p) { if (p.category && cats.indexOf(p.category) === -1) cats.push(p.category); });
+      $("#view").innerHTML =
+        '<div class="a-tools"><input type="search" id="p-q" placeholder="Search products by name, category or price" aria-label="Search products" autocomplete="off">' +
+        '<select id="p-cat" aria-label="Category"><option value="">All categories</option>' + cats.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("") + "</select>" +
+        '<select id="p-stock" aria-label="Stock"><option value="">All stock</option><option value="in">In stock</option><option value="out">Out of stock</option><option value="offer">On offer</option></select>' +
+        '<span class="muted" id="p-count" aria-live="polite"></span></div>' +
+        '<details class="a-card" id="newp"><summary><b>Add a product</b></summary>' + fields() + '<div class="a-actions"><button class="btn" data-add-new>Add product</button></div></details>' +
+        '<p class="muted" style="margin:20px 0 12px;font-size:14px">Photos: press Upload photo on a product. You can also type a file name from your GitHub repo. Changes show on the shop straight away.</p>' +
+        '<div id="plist">' + ps.map(function (p) {
           return '<article class="a-card" data-pid="' + esc(p.id) + '"' + ("old_price_ugx" in p ? " data-hasold=\"1\"" : "") + '><div class="a-top"><b>' + esc(p.name) + '</b><label class="a-stock"><input type="checkbox" data-f="in_stock"' + (p.in_stock ? " checked" : "") + "> In stock</label></div>" + fields(p) + '<div class="a-actions"><button class="btn" data-save>Save</button><button class="btn ghost" data-del style="color:var(--fg2)">Delete</button></div></article>';
-        }).join("");
+        }).join("") + '</div><div class="empty" id="p-none" hidden><p class="lede" style="margin:0 auto">No products match your search.</p></div>';
+      filterFn = function () {
+        var q = $("#p-q").value.toLowerCase().replace(/,/g, "").trim().split(/\s+/).filter(Boolean), cat = $("#p-cat").value, st = $("#p-stock").value, n = 0, cards = document.querySelectorAll("#plist [data-pid]");
+        cards.forEach(function (c) {
+          var name = c.querySelector('[data-f="name"]').value, category = c.querySelector('[data-f="category"]').value, price = c.querySelector('[data-f="price_ugx"]').value, old = c.querySelector('[data-f="old_price_ugx"]'), stock = c.querySelector('[data-f="in_stock"]').checked;
+          var hay = (name + " " + category + " " + price).toLowerCase();
+          var ok = q.every(function (w) { return hay.indexOf(w) > -1; }) && (!cat || category === cat) && (st !== "in" || stock) && (st !== "out" || !stock) && (st !== "offer" || (old && old.value));
+          c.hidden = !ok; if (ok) n++;
+        });
+        $("#p-count").textContent = n === cards.length ? cards.length + " products" : n + " of " + cards.length;
+        $("#p-none").hidden = n > 0;
+      };
+      $("#p-q").oninput = filterFn; $("#p-cat").onchange = filterFn; $("#p-stock").onchange = filterFn;
+      $("#p-q").onkeydown = function (e) { if (e.key === "Escape") { this.value = ""; filterFn(); } };
+      filterFn();
     });
   }
+
   function read(card) {
     var o = {}; card.querySelectorAll("[data-f]").forEach(function (el) { o[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value.trim(); });
     var d = { name: o.name, category: o.category, description: o.description || "", price_ugx: parseInt(o.price_ugx, 10), image_url: o.image_url || null, in_stock: o.in_stock !== false };
@@ -201,12 +223,12 @@
     if (e.target.closest("[data-add-new]")) { addProduct($("#newp")); return; }
     if (e.target.closest("[data-save]") && card) {
       var d = read(card); if (!d.name || isNaN(d.price_ugx)) { toast("Name and price are needed"); return; }
-      rest("products?id=eq." + encodeURIComponent(card.dataset.pid), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: d }).then(function () { freshShop(); toast("Saved"); card.querySelector(".a-top b").textContent = d.name; }).catch(fail);
+      rest("products?id=eq." + encodeURIComponent(card.dataset.pid), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: d }).then(function () { freshShop(); toast("Saved"); card.querySelector(".a-top b").textContent = d.name; if (filterFn) filterFn(); }).catch(fail);
     }
     if (e.target.closest("[data-del]") && card) {
       if (!confirm("Delete this product?")) return;
       rest("products?id=eq." + encodeURIComponent(card.dataset.pid), { method: "DELETE", headers: { Prefer: "return=minimal" } })
-        .then(function () { freshShop(); toast("Deleted"); card.remove(); })
+        .then(function () { freshShop(); toast("Deleted"); card.remove(); if (filterFn) filterFn(); })
         .catch(function (err) { if (err.status === 409 || /foreign key|23503/.test(err.message)) toast("It is in past orders. Untick In stock instead."); else fail(err); });
     }
   }
