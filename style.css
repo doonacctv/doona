@@ -523,3 +523,65 @@ details.a-card > summary { cursor: pointer; list-style: none; display: flex; jus
 details.a-card > summary::-webkit-details-marker { display: none; }
 details.a-card > summary::after { content: "+"; font-size: 22px; color: var(--red); transition: transform .3s var(--ease); }
 details.a-card[open] > summary::after { transform: rotate(45deg); }
+
+/* ======== life: light motion, soft shapes, hover shifts (transform and opacity only, so it stays fast) ======== */
+/* hero: camera viewfinder look */
+.hero { position: relative; border-radius: 0 0 36px 36px; isolation: isolate; }
+.hero::before { content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+  background: radial-gradient(40% 35% at 22% 30%, rgba(234,10,38,.28), transparent 70%), radial-gradient(38% 32% at 80% 72%, rgba(234,10,38,.16), transparent 70%);
+  animation: drift 16s ease-in-out infinite alternate; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(to bottom, transparent 0, transparent 47%, rgba(234,10,38,.22) 50%, transparent 53%, transparent 100%);
+  transform: translateY(-100%); animation: scanY 8s linear infinite; }
+@keyframes drift { to { transform: translate3d(5%, 6%, 0) scale(1.08); } }
+@keyframes scanY { to { transform: translateY(100%); } }
+.hero .wrap { position: relative; z-index: 1; }
+.vf { position: absolute; inset: 22px; pointer-events: none; font-size: 12px; letter-spacing: .14em; color: rgba(255,255,255,.7); font-variant-numeric: tabular-nums; }
+.vf .rec { position: absolute; top: 4px; left: 6px; display: inline-flex; align-items: center; gap: 8px; }
+.vf .rec i { width: 9px; height: 9px; border-radius: 50%; background: var(--red); animation: blink 1.4s ease-in-out infinite; }
+.vf .tc { position: absolute; top: 4px; right: 6px; }
+.vf .c { position: absolute; width: 22px; height: 22px; border: 0 solid rgba(255,255,255,.5); }
+.vf .tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 8px; }
+.vf .tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 8px; }
+.vf .bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 8px; }
+.vf .br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 8px; }
+@keyframes blink { 50% { opacity: .25; } }
+@media (max-width: 560px) { .vf { inset: 14px; font-size: 10px; } }
+.hero h1 em { background: linear-gradient(var(--red), var(--red)) no-repeat 0 96% / 0% 3px; animation: uline 1s .9s var(--ease) forwards; }
+@keyframes uline { to { background-size: 100% 3px; } }
+.hero .row .btn:first-child { animation: ring 3.6s 2s ease-out infinite; }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(234,10,38,.5); } 60%, 100% { box-shadow: 0 0 0 16px rgba(234,10,38,0); } }
+/* scroll progress line */
+#progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--red); transform: scaleX(0); transform-origin: left; z-index: 100; pointer-events: none; }
+/* softer shapes */
+.tile, .help { border-radius: 24px; }
+.slide { border-radius: 26px; }
+.footer { border-radius: 32px 32px 0 0; }
+body[data-page="home"] .section.alt { margin: 0 14px; border-radius: 32px; }
+.areas span, .chip { border-radius: 99px; }
+/* hover shifts */
+.tile { transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+.tile:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(0,0,0,.12); }
+.svc-grid .tile:hover .img img { transform: scale(1.07); }
+.btn { transition: transform .3s var(--ease), filter .3s, box-shadow .3s; }
+.btn:hover { transform: translateY(-2px); }
+.btn.ghost:hover { transform: translateX(4px); }
+.cat:hover svg { animation: wiggle .6s var(--ease); }
+@keyframes wiggle { 20% { transform: rotate(-10deg) scale(1.1); } 50% { transform: rotate(8deg) scale(1.1); } 80% { transform: rotate(-4deg) scale(1.08); } }
+.why-icon { transition: transform .5s var(--ease); }
+.why-item:hover .why-icon { transform: translateY(-4px) rotate(-8deg) scale(1.08); }
+.flow .num { transform: scale(.55); transition: transform .7s cubic-bezier(.34, 1.56, .64, 1); }
+.flow li.in .num { transform: none; }
+.flow li:hover .num { transform: scale(1.14); }
+.areas span { transition: transform .3s var(--ease), background .3s, color .3s; }
+.areas span:hover { transform: translateY(-3px); background: var(--red); color: #fff; }
+.reel-nav button:hover { transform: scale(1.1); }
+.help .btn { transition: transform .3s var(--ease); }
+/* radar beside "Serving Gulu and beyond" */
+.serve-h { display: flex; align-items: center; gap: 14px; }
+.radar { position: relative; flex: none; width: 44px; height: 44px; }
+.radar b { position: absolute; inset: 17px; border-radius: 50%; background: var(--red); }
+.radar i { position: absolute; inset: 0; border: 2px solid var(--red); border-radius: 50%; opacity: 0; animation: ping 2.8s ease-out infinite; }
+.radar i:nth-child(2) { animation-delay: .9s; } .radar i:nth-child(3) { animation-delay: 1.8s; }
+@keyframes ping { 0% { transform: scale(.3); opacity: .8; } 100% { transform: scale(1.15); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vf .rec i, .radar i, .hero::before, .hero::after { animation: none !important; } .flow .num { transform: none; } .hero h1 em { background-size: 100% 3px; } }

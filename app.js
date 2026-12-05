@@ -158,6 +158,12 @@
     }
     $("#theme").onclick = flip;
     $("#menu-btn").onclick = function () { var o = $("#menu").classList.toggle("open"); this.setAttribute("aria-expanded", o); };
+    var bar = document.createElement("div"); bar.id = "progress"; bar.setAttribute("aria-hidden", "true"); document.body.appendChild(bar);
+    var queued = false;
+    window.addEventListener("scroll", function () {
+      if (queued) return; queued = true;
+      requestAnimationFrame(function () { var h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = "scaleX(" + (h > 0 ? Math.min(1, scrollY / h) : 0) + ")"; queued = false; });
+    }, { passive: true });
     badge(); paintSaved(); paintAccount();
     setInterval(function () { var t = $("#tb-status"); if (t) t.innerHTML = statusHtml(); }, 60000);
     var dr = document.createElement("div");
@@ -377,6 +383,12 @@
   /* ---------- pages ---------- */
   var pages = {
     home: function () {
+      var tc = $("#tc");
+      if (tc) {
+        var fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Kampala", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+        var tick = function () { if (!document.hidden) tc.textContent = "GULU " + fmt.format(new Date()); };
+        tick(); setInterval(tick, 1000);
+      }
       var root = $("#cats");
       if (root) root.innerHTML = CATEGORIES.map(function (c, i) {
         return '<div class="reveal" data-delay="' + (i % 5) * 60 + '"><a class="cat" href="shop.html?cat=' + encodeURIComponent(c[0]) + '">' + icon(c[1], 34) + "<span>" + esc(c[0]) + "</span></a></div>";
