@@ -1,4 +1,5 @@
 (function () {
+  var BUILD = "13";
   var CFG = window.DOONA_CONFIG || {}, BASE = (CFG.SUPABASE_URL || "").replace(/\/$/, ""), KEY = CFG.SUPABASE_ANON_KEY;
   var root = document.getElementById("app");
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -35,6 +36,14 @@
       return fetch(BASE + "/rest/v1/" + path, { method: opts.method || "GET", headers: Object.assign({ apikey: KEY, Authorization: "Bearer " + t, "Content-Type": "application/json" }, opts.headers || {}), body: opts.body ? JSON.stringify(opts.body) : undefined });
     }).then(function (r) { return r.text().then(function (txt) { if (!r.ok) { var e = new Error(txt); e.status = r.status; throw e; } return txt ? JSON.parse(txt) : null; }); });
   }
+  function friendly(e) {
+    var m = (e && e.message) || "";
+    if (/brand/.test(m) && /column|schema cache/i.test(m)) return "Brand needs a one-time database update. Run 00_run_everything.sql in Supabase, then try again.";
+    if (/old_price/.test(m) && /column|schema cache/i.test(m)) return "Offers need a database update. Run 00_run_everything.sql in Supabase, then try again.";
+    if (/42501|permission denied/i.test(m)) return "Permission problem. Run 00_run_everything.sql in Supabase, then try again.";
+    return "Could not save: " + m.replace(/[{}"]/g, "").slice(0, 110);
+  }
+  function softFail(e) { if (e && (e.status === 401 || /JWT|no session/i.test(e.message || ""))) return fail(e); toast(friendly(e)); }
   function fail(e) {
     if (e && (e.status === 401 || /JWT|no session|refresh_token|Invalid Refresh/i.test(e.message || ""))) { store(null); login("Your session ended. Please sign in again."); return; }
     $("#view").innerHTML = '<div class="note" role="alert">' + esc((e && e.message) || "Something went wrong.") + "</div>";
@@ -62,7 +71,7 @@
 
   /* ---------- shell + tabs ---------- */
   function shell() {
-    root.innerHTML = '<header class="nav"><div class="wrap wide"><a href="index.html" aria-label="Back to the site"><img class="logo" src="logo.svg" alt="Doona"></a><b>Admin</b><div class="tools"><span class="muted" style="font-size:13px">' + esc(sess.email) + '</span><button class="icon-btn" id="out">Sign out</button></div></div></header>' +
+    root.innerHTML = '<header class="nav"><div class="wrap wide"><a href="index.html" aria-label="Back to the site"><img class="logo" src="logo.svg" alt="Doona"></a><b>Admin</b><div class="tools"><span class="muted" style="font-size:13px">' + esc(sess.email) + ' · build ' + BUILD + '</span><button class="icon-btn" id="out">Sign out</button></div></div></header>' +
       '<div class="wrap wide" style="padding-top:32px;padding-bottom:96px"><div class="chips" id="tabs" role="group" aria-label="Sections"></div><div id="view"></div></div>';
     $("#out").onclick = function () { store(null); login(); };
     $("#tabs").innerHTML = TABS.map(function (t) { return '<button class="chip" data-tab="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + t[1] + "</button>"; }).join("");
@@ -128,27 +137,28 @@
   }
   function fields(p) {
     p = p || {};
-    return '<div class="a-grid"><input data-f="name" placeholder="Product name" value="' + esc(p.name) + '">' + catSel(p.category) + '<input data-f="price_ugx" type="number" min="0" inputmode="numeric" placeholder="Price in UGX" value="' + esc(p.price_ugx) + '"><input data-f="old_price_ugx" type="number" min="0" inputmode="numeric" placeholder="Old price (optional, shows as an offer)" value="' + esc(p.old_price_ugx) + '"><input data-f="image_url" placeholder="Photo link (filled in when you upload)" value="' + esc(p.image_url) + '"><input class="full" data-f="description" placeholder="Short description" value="' + esc(p.description) + '"><div class="full a-photo-row"><img class="a-thumb" alt=""' + (p.image_url ? ' src="' + esc(p.image_url) + '"' : " hidden") + '><label class="a-up">Upload photo<input type="file" accept="image/*" data-up hidden></label><span class="muted a-up-msg"></span></div></div>';
+    return '<div class="a-grid"><input data-f="name" placeholder="Product name" value="' + esc(p.name) + '">' + catSel(p.category) + '<input data-f="price_ugx" type="number" min="0" inputmode="numeric" placeholder="Price in UGX" value="' + esc(p.price_ugx) + '"><input data-f="old_price_ugx" type="number" min="0" inputmode="numeric" placeholder="Old price (optional, shows as an offer)" value="' + esc(p.old_price_ugx) + '"><input data-f="image_url" placeholder="Photo link (filled in when you upload)" value="' + esc(p.image_url) + '"><input data-f="brand" list="brand-list" placeholder="Brand (for example Hikvision)" value="' + esc(p.brand) + '"><input class="full" data-f="description" placeholder="Short description" value="' + esc(p.description) + '"><div class="full a-photo-row"><img class="a-thumb" alt=""' + (p.image_url ? ' src="' + esc(p.image_url) + '"' : " hidden") + '><label class="a-up">Upload photo<input type="file" accept="image/*" data-up hidden></label><span class="muted a-up-msg"></span></div></div>';
   }
   var filterFn = null;
+  function brandsOf(ps) { var s = {}; ps.forEach(function (p) { if (p.brand) s[p.brand] = 1; }); return Object.keys(s).sort().map(function (b) { return "<option value=\"" + esc(b) + "\">"; }).join(""); }
   function products() {
     return rest("products?select=*&order=created_at.desc").then(function (ps) {
       var cats = CATS.slice(); ps.forEach(function (p) { if (p.category && cats.indexOf(p.category) === -1) cats.push(p.category); });
       $("#view").innerHTML =
-        '<div class="a-tools"><input type="search" id="p-q" placeholder="Search products by name, category or price" aria-label="Search products" autocomplete="off">' +
+        '<div class="a-tools"><input type="search" id="p-q" placeholder="Search products by name, brand, category or price" aria-label="Search products" autocomplete="off">' +
         '<select id="p-cat" aria-label="Category"><option value="">All categories</option>' + cats.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("") + "</select>" +
         '<select id="p-stock" aria-label="Stock"><option value="">All stock</option><option value="in">In stock</option><option value="out">Out of stock</option><option value="offer">On offer</option></select>' +
-        '<span class="muted" id="p-count" aria-live="polite"></span></div>' +
+        '<span class="muted" id="p-count" aria-live="polite"></span><datalist id="brand-list">' + brandsOf(ps) + '</datalist></div>' +
         '<details class="a-card" id="newp"><summary><b>Add a product</b></summary>' + fields() + '<div class="a-actions"><button class="btn" data-add-new>Add product</button></div></details>' +
         '<p class="muted" style="margin:20px 0 12px;font-size:14px">Photos: press Upload photo on a product. You can also type a file name from your GitHub repo. Changes show on the shop straight away.</p>' +
         '<div id="plist">' + ps.map(function (p) {
-          return '<article class="a-card" data-pid="' + esc(p.id) + '"' + ("old_price_ugx" in p ? " data-hasold=\"1\"" : "") + '><div class="a-top"><b>' + esc(p.name) + '</b><label class="a-stock"><input type="checkbox" data-f="in_stock"' + (p.in_stock ? " checked" : "") + "> In stock</label></div>" + fields(p) + '<div class="a-actions"><button class="btn" data-save>Save</button><button class="btn ghost" data-del style="color:var(--fg2)">Delete</button></div></article>';
+          return '<article class="a-card" data-pid="' + esc(p.id) + '"' + ("old_price_ugx" in p ? " data-hasold=\"1\"" : "") + ("brand" in p ? " data-hasbrand=\"1\"" : "") + '><div class="a-top"><b>' + esc(p.name) + '</b><label class="a-stock"><input type="checkbox" data-f="in_stock"' + (p.in_stock ? " checked" : "") + "> In stock</label></div>" + fields(p) + '<div class="a-actions"><button class="btn" data-save>Save</button><button class="btn ghost" data-del style="color:var(--fg2)">Delete</button></div></article>';
         }).join("") + '</div><div class="empty" id="p-none" hidden><p class="lede" style="margin:0 auto">No products match your search.</p></div>';
       filterFn = function () {
         var q = $("#p-q").value.toLowerCase().replace(/,/g, "").trim().split(/\s+/).filter(Boolean), cat = $("#p-cat").value, st = $("#p-stock").value, n = 0, cards = document.querySelectorAll("#plist [data-pid]");
         cards.forEach(function (c) {
           var name = c.querySelector('[data-f="name"]').value, category = c.querySelector('[data-f="category"]').value, price = c.querySelector('[data-f="price_ugx"]').value, old = c.querySelector('[data-f="old_price_ugx"]'), stock = c.querySelector('[data-f="in_stock"]').checked;
-          var hay = (name + " " + category + " " + price).toLowerCase();
+          var hay = (name + " " + category + " " + price + " " + c.querySelector('[data-f="brand"]').value).toLowerCase();
           var ok = q.every(function (w) { return hay.indexOf(w) > -1; }) && (!cat || category === cat) && (st !== "in" || stock) && (st !== "out" || !stock) && (st !== "offer" || (old && old.value));
           c.hidden = !ok; if (ok) n++;
         });
@@ -164,6 +174,7 @@
   function read(card) {
     var o = {}; card.querySelectorAll("[data-f]").forEach(function (el) { o[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value.trim(); });
     var d = { name: o.name, category: o.category, description: o.description || "", price_ugx: parseInt(o.price_ugx, 10), image_url: o.image_url || null, in_stock: o.in_stock !== false };
+    if (card.dataset.hasbrand || o.brand) d.brand = o.brand || null;
     if (card.dataset.hasold || o.old_price_ugx) d.old_price_ugx = o.old_price_ugx ? parseInt(o.old_price_ugx, 10) : null;
     return d;
   }
@@ -173,7 +184,7 @@
     function go(s, retry) {
       rest("products", { method: "POST", headers: { Prefer: "return=minimal" }, body: Object.assign({ slug: s }, d) })
         .then(function () { freshShop(); toast("Product added"); load(); })
-        .catch(function (e) { if (!retry && (e.status === 409 || /duplicate|23505/.test(e.message))) go(s + "-" + Math.random().toString(36).slice(2, 6), true); else fail(e); });
+        .catch(function (e) { if (!retry && (e.status === 409 || /duplicate|23505/.test(e.message))) go(s + "-" + Math.random().toString(36).slice(2, 6), true); else softFail(e); });
     }
     go(slug(d.name));
   }
@@ -216,20 +227,20 @@
     if (e.target.matches("[data-up]")) { uploadPhoto(e.target); return; }
     var s = e.target.closest("[data-status]"); if (!s) return;
     rest(s.dataset.status + "?id=eq." + encodeURIComponent(s.dataset.id), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: { status: s.value } })
-      .then(function () { toast("Status saved"); }).catch(fail);
+      .then(function () { toast("Status saved"); }).catch(softFail);
   }
   function onClick(e) {
     var card = e.target.closest("[data-pid]");
     if (e.target.closest("[data-add-new]")) { addProduct($("#newp")); return; }
     if (e.target.closest("[data-save]") && card) {
       var d = read(card); if (!d.name || isNaN(d.price_ugx)) { toast("Name and price are needed"); return; }
-      rest("products?id=eq." + encodeURIComponent(card.dataset.pid), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: d }).then(function () { freshShop(); toast("Saved"); card.querySelector(".a-top b").textContent = d.name; if (filterFn) filterFn(); }).catch(fail);
+      rest("products?id=eq." + encodeURIComponent(card.dataset.pid), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: d }).then(function () { freshShop(); toast("Saved"); card.querySelector(".a-top b").textContent = d.name; if (filterFn) filterFn(); }).catch(softFail);
     }
     if (e.target.closest("[data-del]") && card) {
       if (!confirm("Delete this product?")) return;
       rest("products?id=eq." + encodeURIComponent(card.dataset.pid), { method: "DELETE", headers: { Prefer: "return=minimal" } })
         .then(function () { freshShop(); toast("Deleted"); card.remove(); if (filterFn) filterFn(); })
-        .catch(function (err) { if (err.status === 409 || /foreign key|23503/.test(err.message)) toast("It is in past orders. Untick In stock instead."); else fail(err); });
+        .catch(function (err) { if (err.status === 409 || /foreign key|23503/.test(err.message)) toast("It is in past orders. Untick In stock instead."); else softFail(err); });
     }
   }
 
