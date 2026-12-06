@@ -393,6 +393,17 @@
       if (root) root.innerHTML = CATEGORIES.map(function (c, i) {
         return '<div class="reveal" data-delay="' + (i % 5) * 60 + '"><a class="cat" href="shop.html?cat=' + encodeURIComponent(c[0]) + '">' + icon(c[1], 34) + "<span>" + esc(c[0]) + "</span></a></div>";
       }).join("");
+      var bsec = $("#brand-sec"), broot = $("#brands");
+      if (bsec) {
+        var paintBrands = function (all) {
+          var m = {}; all.forEach(function (p) { if (p.brand) m[p.brand] = (m[p.brand] || 0) + 1; });
+          var names = Object.keys(m).sort(function (x, y) { return m[y] - m[x] || x.localeCompare(y); });
+          bsec.hidden = !names.length;
+          broot.innerHTML = names.map(function (n, i) { return '<div class="reveal" data-delay="' + i * 60 + '"><a class="brand" href="shop.html?brand=' + encodeURIComponent(n) + '"><b>' + esc(n) + "</b><span>" + m[n] + (m[n] === 1 ? " product" : " products") + "</span></a></div>"; }).join("");
+          reveal();
+        };
+        getProducts(paintBrands).then(paintBrands);
+      }
       var reel = $("#reel");
       if (reel) {
         var step = function () { var s = reel.querySelector(".slide"); return s ? s.getBoundingClientRect().width + 16 : 300; };
@@ -438,15 +449,24 @@
       reveal();
     },
     shop: function () {
-      var root = $("#shop-root"), cat = new URLSearchParams(location.search).get("cat") || "All", all = [], cats = [];
+      var root = $("#shop-root"), qs = new URLSearchParams(location.search), cat = qs.get("cat") || "All", brand = qs.get("brand") || "", all = [], cats = [], brands = [];
       function draw() {
-        root.innerHTML = '<div class="chips chips-scroll" role="group" aria-label="Filter by category">' + cats.map(function (c) { return '<button class="chip" aria-pressed="' + (c === cat) + '" data-cat="' + esc(c) + '">' + catIcon(c, 16) + esc(c) + "</button>"; }).join("") +
-          '</div>' + (function () { var list = all.filter(function (p) { return cat === "All" || p.category === cat; }); return list.length ? '<div class="shop-grid">' + list.map(card).join("") + "</div>" : '<div class="empty"><p class="lede" style="margin:0 auto 20px">Nothing in ' + esc(cat) + ' yet.</p><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, do you have " + cat + " products?") + '">Ask us on WhatsApp</a></div>'; })();
+        root.innerHTML = '<div class="chips chips-scroll" role="group" aria-label="Filter by category">' + cats.map(function (c) { return '<button class="chip" aria-pressed="' + (c === cat) + '" data-cat="' + esc(c) + '">' + catIcon(c, 16) + esc(c) + "</button>"; }).join("") + "</div>" +
+          (brands.length ? '<div class="chips chips-scroll chips-brand" role="group" aria-label="Filter by brand"><span class="chips-label">Brand</span>' + ["All brands"].concat(brands).map(function (b) { return '<button class="chip" aria-pressed="' + ((b === "All brands" && !brand) || b === brand) + '" data-brand="' + esc(b) + '">' + esc(b) + "</button>"; }).join("") + "</div>" : "") +
+          (function () {
+            var list = all.filter(function (p) { return (cat === "All" || p.category === cat) && (!brand || p.brand === brand); });
+            var what = [brand, cat !== "All" ? cat : ""].filter(Boolean).join(" ");
+            return list.length ? '<div class="shop-grid">' + list.map(card).join("") + "</div>" : '<div class="empty"><p class="lede" style="margin:0 auto 20px">No ' + esc(what || "products") + ' here yet.</p><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, do you have " + (what || "more") + " products?") + '">Ask us on WhatsApp</a></div>';
+          })();
         root.querySelectorAll("[data-cat]").forEach(function (b) { b.onclick = function () { cat = b.dataset.cat; draw(); }; });
+        root.querySelectorAll("[data-brand]").forEach(function (b) { b.onclick = function () { brand = b.dataset.brand === "All brands" ? "" : b.dataset.brand; draw(); }; });
       }
       function render(data) {
         all = data; var names = CATEGORIES.map(function (c) { return c[0]; }); all.forEach(function (p) { if (names.indexOf(p.category) === -1) names.push(p.category); });
-        cats = ["All"].concat(names); if (cats.indexOf(cat) === -1) cat = "All"; draw();
+        cats = ["All"].concat(names); if (cats.indexOf(cat) === -1) cat = "All";
+        brands = []; all.forEach(function (p) { if (p.brand && brands.indexOf(p.brand) === -1) brands.push(p.brand); }); brands.sort();
+        if (brand && brands.indexOf(brand) === -1) brand = "";
+        draw();
       }
       getProducts(render).then(render);
     },
@@ -457,7 +477,7 @@
         if (!p) { root.innerHTML = "<h1>Product not found</h1><p style=\"margin-top:16px\"><a class=\"btn ghost\" href=\"shop.html\">Back to the shop ›</a></p>"; return; }
         document.title = p.name + " | Doona";
         root.innerHTML = '<div class="split">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" style="aspect-ratio:1;object-fit:cover">' : "") +
-          '<div><span class="pill">' + esc(p.category) + '</span><h1 style="font-size:clamp(32px,5vw,52px)">' + esc(p.name) + '</h1><p class="lede" style="margin:16px 0">' + esc(p.description) + '</p><p class="price" style="font-size:28px;margin-bottom:24px">' + priceHtml(p) +
+          '<div><span class="pill">' + esc(p.category) + "</span>" + (p.brand ? ' <span class="pill">' + esc(p.brand) + "</span>" : "") + '<h1 style="font-size:clamp(32px,5vw,52px)">' + esc(p.name) + '</h1><p class="lede" style="margin:16px 0">' + esc(p.description) + '</p><p class="price" style="font-size:28px;margin-bottom:24px">' + priceHtml(p) +
           '</p><div class="row"><button class="btn" data-add="' + esc(p.id) + '"' + (p.in_stock ? "" : " disabled") + ">" + (p.in_stock ? "Add to basket" : "Out of stock") + '</button>' + heart(p, true) + '<a class="btn ghost" href="contact.html">Ask about installation ›</a></div></div></div>';
         root.insertAdjacentHTML("beforeend", setupSection(p, all)); reveal();
       });
