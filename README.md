@@ -12,7 +12,7 @@ No install, no build. All files sit together in one folder.
 - `delivery.html`, `payments.html`, `returns.html`: help pages; `help.html` is the Help centre (faq.html forwards to it) (check each one is accurate for Doona)
 - `reset.html`: where the "Forgot your password?" email link lands
 - `prefetch.js`: starts loading products as soon as a page opens, so the shop appears faster
-- Shop by brand: brands come from the Brand field on each product (set it in the admin). The home row and the shop filter appear by themselves once products have brands.
+- Shop by brand: brands come from the Brand field on each product (set it in the admin). Brands listed in FEATURED_BRANDS at the top of app.js always show on the home page (Hikvision, EZVIZ, Imou, Cofe, Smartec); a brand with no products yet sends an "Are these in stock?" WhatsApp message. The home row and the shop filter appear by themselves once products have brands.
 - `config.js`: your two Supabase values (edit this after setting up Supabase)
 - photos, and `logo.svg`
 

@@ -2,6 +2,8 @@
   var CFG = window.DOONA_CONFIG || {};
   var LIVE = CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && CFG.SUPABASE_URL.indexOf("YOUR-") === -1;
   var SITE = { tel: ["0394 714 526", "0394 754 686"], wa: "256787731102", waShow: "+256 787 731102", email: "doonacctv.hub@gmail.com", address: "Pece Laroo, Queen's Avenue Road, Gulu City, Northern Uganda", hours: "Mon–Sat, 8:00am–5:30pm", emergency: "Emergency support 24/7" };
+  // Brands always shown in "Shop by brand", even before you add products for them. Edit this list to add or remove brands.
+  var FEATURED_BRANDS = ["Hikvision", "EZVIZ", "Imou", "Cofe", "Smartec"];
   var SERVICE_TITLES = ["CCTV installation & maintenance", "Access control & time attendance", "Solar systems", "General electrical wiring", "Internet installation", "Fire & alarm systems", "Electric fence installation", "Burglar alarm & panic systems", "Automatic gates & barriers", "Intercom & video door phones", "Structured cabling & Wi-Fi networks", "UPS & power backup"];
   var DEMO = [
     { id: "demo-1", slug: "bullet-camera-2mp", name: "2MP Bullet Camera", category: "CCTV", description: "Weatherproof outdoor camera with night vision.", price_ugx: 120000, image_url: "installer.jpg", in_stock: true },
@@ -396,10 +398,15 @@
       var bsec = $("#brand-sec"), broot = $("#brands");
       if (bsec) {
         var paintBrands = function (all) {
-          var m = {}; all.forEach(function (p) { if (p.brand) m[p.brand] = (m[p.brand] || 0) + 1; });
-          var names = Object.keys(m).sort(function (x, y) { return m[y] - m[x] || x.localeCompare(y); });
+          var m = {}, label = {};
+          all.forEach(function (p) { if (p.brand) { var k = p.brand.toLowerCase(); m[k] = (m[k] || 0) + 1; label[k] = label[k] || p.brand; } });
+          var names = Object.keys(m).sort(function (x, y) { return m[y] - m[x] || x.localeCompare(y); }).map(function (k) { return { name: label[k], n: m[k] }; });
+          FEATURED_BRANDS.forEach(function (b) { if (!m[b.toLowerCase()]) names.push({ name: b, n: 0 }); });
           bsec.hidden = !names.length;
-          broot.innerHTML = names.map(function (n, i) { return '<div class="reveal" data-delay="' + i * 60 + '"><a class="brand" href="shop.html?brand=' + encodeURIComponent(n) + '"><b>' + esc(n) + "</b><span>" + m[n] + (m[n] === 1 ? " product" : " products") + "</span></a></div>"; }).join("");
+          broot.innerHTML = names.map(function (b, i) {
+            var href = b.n ? "shop.html?brand=" + encodeURIComponent(b.name) : "https://wa.me/" + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, do you stock " + b.name + " products? Please send prices.");
+            return '<div class="reveal" data-delay="' + i * 60 + '"><a class="brand" href="' + href + '"><b>' + esc(b.name) + "</b><span>" + (b.n ? b.n + (b.n === 1 ? " product" : " products") : "Ask us about stock") + "</span></a></div>";
+          }).join("");
           reveal();
         };
         getProducts(paintBrands).then(paintBrands);
