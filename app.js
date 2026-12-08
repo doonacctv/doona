@@ -273,7 +273,7 @@
         '<form class="form order"><h3>Your details</h3><input name="name" placeholder="Full name" required autocomplete="name"><input name="phone" placeholder="Phone number" required autocomplete="tel" inputmode="tel"><input name="email" type="email" placeholder="Email (optional)" autocomplete="email">' +
         '<select name="delivery_method" aria-label="Delivery"><option value="delivery">Deliver in Gulu</option><option value="collect">Collect in store, Pece Laroo</option></select><input name="address" placeholder="Delivery address in Gulu or town" required>' +
         '<select name="payment_method" aria-label="Payment method"><option value="mtn_momo">Pay with MTN Mobile Money</option><option value="airtel_money">Pay with Airtel Money</option><option value="pay_on_delivery">Pay on collection / delivery</option><option value="bank_transfer">Bank transfer</option></select>' +
-        '<label class="check"><input type="checkbox" name="install"><span>Include an installation quote. Installation starts after a 60% deposit.</span></label>' +
+        '<label class="check"><input type="checkbox" name="install"><span>Include an installation quote. Installation or service work starts after a 60% deposit.</span></label>' +
         '<textarea name="notes" placeholder="Notes (optional)" rows="3"></textarea><input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="note err" role="alert" hidden></div><button class="btn go">Place order</button><a class="btn ghost wa" href="#">Order via WhatsApp instead ›</a><p class="muted" style="font-size:13px"><a href="delivery.html"><u>Delivery</u></a> · <a href="payments.html"><u>Payments</u></a> · <a href="returns.html"><u>Returns and warranty</u></a> · <a href="help.html"><u>Help</u></a></p></form></div>';
       q(".wa").href = "https://wa.me/" + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, I would like to order: " + l.map(function (i) { return i.qty + " x " + i.name; }).join(", ") + ". Total " + ugx(Cart.total()) + ".");
       root.querySelectorAll("[data-q]").forEach(function (b) { b.onclick = function () { var it = Cart.get().filter(function (x) { return x.id === b.dataset.q; })[0]; Cart.setQty(b.dataset.q, it.qty + Number(b.dataset.d)); draw(); }; });
@@ -411,48 +411,6 @@
         };
         getProducts(paintBrands).then(paintBrands);
       }
-      var reel = $("#reel");
-      if (reel) {
-        var step = function () { var s = reel.querySelector(".slide"); return s ? s.getBoundingClientRect().width + 16 : 300; };
-        var next = function () { var end = reel.scrollLeft + reel.clientWidth >= reel.scrollWidth - 8; reel.scrollTo({ left: end ? 0 : reel.scrollLeft + step(), behavior: "smooth" }); };
-        $("#reel-next").onclick = next;
-        $("#reel-prev").onclick = function () { reel.scrollTo({ left: reel.scrollLeft <= 4 ? reel.scrollWidth : reel.scrollLeft - step(), behavior: "smooth" }); };
-        var timer = null, stop = function () { clearInterval(timer); timer = null; }, play = function () { if (timer || matchMedia("(prefers-reduced-motion: reduce)").matches) return; timer = setInterval(next, 4500); };
-        ["mouseenter", "touchstart", "focusin"].forEach(function (ev) { reel.addEventListener(ev, stop, { passive: true }); });
-        ["mouseleave", "focusout"].forEach(function (ev) { reel.addEventListener(ev, function () { if (visible) play(); }); });
-        var visible = false;
-        if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; visible ? play() : stop(); }, { threshold: 0.3 }).observe(reel);
-        /* ---- click a photo to open the gallery ---- */
-        var slides = Array.prototype.slice.call(reel.querySelectorAll(".slide")), items = [], starts = [];
-        slides.forEach(function (s) {
-          var cap = (s.querySelector("figcaption") || {}).textContent || "", imgs = [s.querySelector("img").getAttribute("src")].concat((s.dataset.more || "").split(",").filter(Boolean));
-          starts.push(items.length);
-          imgs.forEach(function (src, k) { items.push({ src: src, cap: cap, n: k + 1, of: imgs.length }); });
-        });
-        var lb = document.createElement("div"); lb.className = "lb"; lb.hidden = true; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Photo gallery");
-        lb.innerHTML = '<button class="lb-x" aria-label="Close">×</button><button class="lb-nav lb-prev" aria-label="Previous photo">‹</button><figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure><button class="lb-nav lb-next" aria-label="Next photo">›</button>';
-        document.body.appendChild(lb);
-        var cur = 0, opener = null, limg = lb.querySelector("#lb-img"), lcap = lb.querySelector("#lb-cap");
-        function show(i) {
-          cur = (i + items.length) % items.length; var it = items[cur];
-          limg.style.opacity = 0;
-          setTimeout(function () { limg.src = it.src; limg.alt = it.cap; lcap.textContent = it.cap + (it.of > 1 ? " · photo " + it.n + " of " + it.of : ""); limg.style.opacity = 1; }, 120);
-          [cur + 1, cur - 1].forEach(function (j) { var p = new Image(); p.src = items[(j + items.length) % items.length].src; });
-        }
-        function openLb(i, from) { opener = from; stop(); lb.hidden = false; document.documentElement.classList.add("noscroll"); show(i); lb.querySelector(".lb-x").focus(); }
-        function closeLb() { lb.hidden = true; document.documentElement.classList.remove("noscroll"); if (opener) opener.focus(); if (visible) play(); }
-        slides.forEach(function (s, idx) {
-          s.onclick = function () { openLb(starts[idx], s); };
-          s.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLb(starts[idx], s); } };
-        });
-        lb.querySelector(".lb-x").onclick = closeLb;
-        lb.querySelector(".lb-prev").onclick = function () { show(cur - 1); };
-        lb.querySelector(".lb-next").onclick = function () { show(cur + 1); };
-        lb.addEventListener("click", function (e) { if (e.target === lb || e.target.tagName === "FIGURE") closeLb(); });
-        document.addEventListener("keydown", function (e) { if (lb.hidden) return; if (e.key === "Escape") closeLb(); else if (e.key === "ArrowRight") show(cur + 1); else if (e.key === "ArrowLeft") show(cur - 1); });
-        var sx = null; lb.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
-        lb.addEventListener("touchend", function (e) { if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); });
-      }
       reveal();
     },
     shop: function () {
@@ -485,7 +443,7 @@
         document.title = p.name + " | Doona";
         root.innerHTML = '<div class="split">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" style="aspect-ratio:1;object-fit:cover">' : "") +
           '<div><span class="pill">' + esc(p.category) + "</span>" + (p.brand ? ' <span class="pill">' + esc(p.brand) + "</span>" : "") + '<h1 style="font-size:clamp(32px,5vw,52px)">' + esc(p.name) + '</h1><p class="lede" style="margin:16px 0">' + esc(p.description) + '</p><p class="price" style="font-size:28px;margin-bottom:24px">' + priceHtml(p) +
-          '</p><div class="row"><button class="btn" data-add="' + esc(p.id) + '"' + (p.in_stock ? "" : " disabled") + ">" + (p.in_stock ? "Add to basket" : "Out of stock") + '</button>' + heart(p, true) + '<a class="btn ghost" href="contact.html">Ask about installation ›</a></div></div></div>';
+          '</p><div class="row"><button class="btn" data-add="' + esc(p.id) + '"' + (p.in_stock ? "" : " disabled") + ">" + (p.in_stock ? "Add to basket" : "Out of stock") + '</button>' + heart(p, true) + '<a class="btn ghost" href="contact.html">Ask about installation ›</a></div><p class="muted" style="margin-top:18px;font-size:13px">Installation or service work starts after a 60% deposit of the agreed quote.</p></div></div>';
         root.insertAdjacentHTML("beforeend", setupSection(p, all)); reveal();
       });
     },
@@ -542,7 +500,7 @@
         var note = "Services wanted: " + sel.join(", ") + ". " + qs.map(function (x, n) { return x.label + ": " + ans[n]; }).join(". ") + ".";
         root.innerHTML = '<div class="fade-page"><h2 style="font-size:clamp(28px,4vw,40px)">Your brief</h2><p class="muted" style="margin:8px 0 24px">Send this to us and we will come back with a quote or a site visit.</p><dl class="a-dl brief">' +
           qs.map(function (x, n) { return "<dt>" + esc(x.label) + "</dt><dd>" + esc(ans[n]) + "</dd>"; }).join("") + '</dl><div class="row" style="margin-top:28px"><a class="btn" href="contact.html?service=' + encodeURIComponent(sel[0]) + "&note=" + encodeURIComponent(note) + '">Request a quote</a><a class="btn ghost" href="survey.html?services=' + encodeURIComponent(sel.join("|")) + '">Book a site survey ›</a></div>' +
-          '<div class="row" style="margin-top:12px"><a class="btn ghost" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona. " + note) + '">Send on WhatsApp ›</a><button class="btn ghost" id="again">Start again</button></div><p class="muted" style="margin-top:20px;font-size:14px">Installation starts after a 60% deposit of the agreed quote.</p></div>';
+          '<div class="row" style="margin-top:12px"><a class="btn ghost" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona. " + note) + '">Send on WhatsApp ›</a><button class="btn ghost" id="again">Start again</button></div><p class="muted" style="margin-top:20px;font-size:14px">Installation or service work starts after a 60% deposit of the agreed quote.</p></div>';
         $("#again").onclick = function () { sel = []; ans = []; i = 0; pick(); };
       }
       pick();
@@ -584,7 +542,7 @@
         var text = "Site survey from " + row.name + " (" + row.phone + "). Area: " + row.area + ". Property: " + row.property_type + ", " + (row.size || "size not given") + ". Walls: " + (row.walls || "-") + ". Existing: " + (row.existing_systems || "-") + ". Power: " + (row.power || "-") + ". Internet: " + (row.internet || "-") + ". Needs: " + (row.services || "-") + ". Start: " + (row.timing || "-") + ". Visit date: " + (row.visit_date || "-") + ". Notes: " + (row.notes || "-");
         err.hidden = true;
         var done = function (failed) {
-          f.outerHTML = '<div class="note ok">Thank you. We have your brief and will call you to arrange the visit. Installation starts after a 60% deposit of the agreed quote.' + (failed ? " " + failed + (failed === 1 ? " photo" : " photos") + " could not upload, so please send " + (failed === 1 ? "it" : "them") + " on WhatsApp." : "") + '</div><div class="row" style="margin-top:20px"><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, I just sent a site survey (" + row.name + "). Here are photos of the site.") + '">Send site photos on WhatsApp</a><a class="btn ghost" href="index.html">Back to home ›</a></div>';
+          f.outerHTML = '<div class="note ok">Thank you. We have your brief and will call you to arrange the visit. Installation or service work starts after a 60% deposit of the agreed quote.' + (failed ? " " + failed + (failed === 1 ? " photo" : " photos") + " could not upload, so please send " + (failed === 1 ? "it" : "them") + " on WhatsApp." : "") + '</div><div class="row" style="margin-top:20px"><a class="btn" href="https://wa.me/' + SITE.wa + "?text=" + encodeURIComponent("Hello Doona, I just sent a site survey (" + row.name + "). Here are photos of the site.") + '">Send site photos on WhatsApp</a><a class="btn ghost" href="index.html">Back to home ›</a></div>';
           document.querySelector("h1").textContent = "Brief received";
         };
         if (r.website) return done(0);
